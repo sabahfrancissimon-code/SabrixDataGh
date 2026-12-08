@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sabrix Data Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   SABRIX DATA HUB — WHITE + ORANGE THEME
+   ============================================================ */
+:root{
+  --bg:#f3faf6;--card:#ffffff;--tx:#0e1f17;--mut:#5b6f64;
+  --pri:#0fa968;--pri-d:#087f4d;--soft:#e8f8f0;--soft2:#d3f1e2;--bd:#dcebe3;
+  --grad:linear-gradient(135deg,#0a9459,#06784a);
+  --sh-sm:0 2px 8px rgba(6,70,45,.06);
+  --sh:0 10px 30px rgba(6,70,45,.09);
+  --sh-lg:0 18px 44px rgba(10,138,85,.18);
+  color-scheme:light;
+}
+[data-theme=dark]{
+  --bg:#07140e;--card:#0f1f17;--tx:#e8f6ee;--mut:#9db5a8;
+  --pri:#2fd68f;--pri-d:#52e3a5;--soft:#12281d;--soft2:#183526;--bd:#1f3a2c;
+  --sh-sm:0 2px 8px rgba(0,0,0,.25);
+  --sh:0 10px 30px rgba(0,0,0,.3);
+  --sh-lg:0 18px 44px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+
+/* ---------- Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+a{color:var(--pri-d);text-decoration:none}
+[hidden]{display:none!important}
+.hide{display:none!important}
+.s{color:var(--mut);font-size:.88rem}
+
+button{font:inherit;cursor:pointer;border:0;color:#fff;background:var(--grad);border-radius:14px;padding:0 22px;min-height:48px;font-weight:700;letter-spacing:.005em;box-shadow:0 8px 20px rgba(10,154,96,.28);transition:transform .18s ease,box-shadow .18s ease,filter .18s ease,background .18s ease,border-color .18s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(10,154,96,.36);filter:brightness(1.03)}
+button:active{transform:translateY(0)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;filter:none}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid rgba(15,169,104,.35);outline-offset:2px}
+.ghost{background:var(--card);color:var(--tx);border:1.5px solid var(--bd);box-shadow:none}
+.ghost:hover{background:var(--soft);border-color:#9fe0c0;box-shadow:none;filter:none}
+
+input{font:inherit;width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);transition:border-color .18s,box-shadow .18s}
+input::placeholder{color:#9ab0a3}
+input:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(15,169,104,.15)}
+label{display:block;font-size:.85rem;font-weight:700;margin:16px 0 7px}
+.field-hint{display:block;margin-top:7px;color:var(--mut);font-size:.78rem}
+.optional{color:var(--mut);font-weight:500;font-size:.78rem}
+
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+#toast{display:none;position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:500;width:max-content;max-width:min(92vw,440px);padding:13px 20px;border-radius:14px;background:#0e1f17;color:#fff;font-size:.9rem;font-weight:600;line-height:1.45;text-align:center;box-shadow:var(--sh-lg)}
+[data-theme=dark] #toast{border:1px solid #2a4d3a}
+
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+main>section{animation:rise .35s ease both}
+
+/* ---------- Header ---------- */
+header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:68px;padding:10px max(18px,calc((100% - 1120px)/2));background:var(--card);background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd)}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.22rem;font-weight:800;letter-spacing:-.03em;color:var(--tx)}
+.logo img{width:38px;height:38px;object-fit:contain;border-radius:11px}
+.logo span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-home{background:none;box-shadow:none;border-radius:0;min-height:0;padding:0;text-align:left;color:var(--tx)}
+.logo-home:hover{background:none;box-shadow:none;transform:none;filter:none}
+
+.menu-toggle{width:46px;height:46px;min-height:0;padding:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;background:var(--soft);border:1px solid var(--bd);border-radius:14px;box-shadow:none}
+.menu-toggle:hover{background:var(--soft2);box-shadow:none;transform:none;filter:none}
+.menu-toggle span{display:block;width:20px;height:2.5px;border-radius:3px;background:var(--pri-d);transition:transform .2s,opacity .2s}
+.menu-toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+.menu-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+
+.header-actions{display:none;position:absolute;right:max(14px,calc((100% - 1120px)/2));top:calc(100% + 8px);width:240px;padding:8px;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh-lg);z-index:120}
+.header-actions.menu-open{display:flex}
+.menu-action{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 12px;background:transparent;color:var(--tx);box-shadow:none;border-radius:12px;text-align:left;font-size:.92rem;font-weight:600}
+.menu-action:hover{background:var(--soft);box-shadow:none;transform:none;filter:none}
+.menu-action-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:var(--soft);color:var(--pri-d)}
+
+/* ---------- Layout ---------- */
+main{max-width:1120px;margin:0 auto;padding:26px 20px 70px;min-height:60vh}
+
+/* ---------- Home hero ---------- */
+.store-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(220px,.9fr);align-items:center;gap:18px;padding:clamp(26px,5vw,52px);margin-bottom:22px;border-radius:28px;background:radial-gradient(circle at 88% 6%,rgba(0,255,190,.5),transparent 17rem),radial-gradient(circle at 95% 100%,rgba(0,0,0,.35),transparent 18rem),linear-gradient(160deg,#079a66 0%,#06794b 45%,#043c2c 100%);border:0;color:#fff;box-shadow:var(--sh-lg)}
+[data-theme=dark] .store-hero{background:radial-gradient(circle at 88% 6%,rgba(0,255,180,.3),transparent 17rem),linear-gradient(160deg,#067a52 0%,#05382a 55%,#031a12 100%)}
+.store-kicker{display:inline-block;margin-bottom:16px;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.14em}
+.store-hero h1{font-size:clamp(2.2rem,5.4vw,3.6rem);line-height:1.04;letter-spacing:-.045em;font-weight:800;margin-bottom:14px;color:#fff}
+.store-hero h1 em{font-style:normal;background:none;color:#aaffdd;-webkit-text-fill-color:#aaffdd}
+.store-hero p{max-width:500px;color:rgba(255,255,255,.9);font-size:1.02rem;line-height:1.7}
+.store-hero-points{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.store-hero-points span{padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);font-size:.76rem;font-weight:700;color:#fff}
+
+.store-hero-art{height:220px;position:relative;display:grid;place-items:center;isolation:isolate}
+.hero-orbit{position:absolute;width:250px;height:160px;border:1.5px dashed rgba(255,255,255,.4);border-radius:50%;transform:rotate(-24deg)}
+.hero-phone{width:118px;height:190px;padding:8px;border-radius:26px;background:#fff;border:4px solid #0b2a1d;box-shadow:0 26px 46px rgba(0,30,18,.45);transform:rotate(7deg)}
+.hero-phone-speaker{width:32px;height:5px;border-radius:5px;background:#0b2a1d;margin:0 auto 8px}
+.hero-phone-screen{height:calc(100% - 13px);padding:14px 10px;border-radius:15px;background:linear-gradient(160deg,#f1fcf6,#d3f5e5);color:#0b2a1d}
+.hero-phone-screen small{font-size:8px;font-weight:800;letter-spacing:.12em;color:#5b8a73}
+.hero-phone-screen strong{display:block;margin:14px 0 8px;font-size:38px;line-height:1;font-weight:800;color:#06784a}
+.hero-phone-screen strong span{font-size:15px;margin-left:2px}
+.hero-phone-screen i{display:block;height:7px;border-radius:9px;background:linear-gradient(90deg,#0fa968 70%,#cfeee0 70%)}
+.hero-phone-screen b{display:block;margin-top:14px;font-size:8px;color:#16803c}
+.hero-float{position:absolute;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#fff;color:var(--pri-d);font-weight:800;box-shadow:var(--sh)}
+[data-theme=dark] .hero-float{background:#12281d}
+.hero-float-one{left:6%;top:22%}
+.hero-float-two{right:6%;bottom:20%}
+
+/* ---------- Home shortcuts ---------- */
+.home-account-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 30px}
+.home-shortcut{display:flex;align-items:center;gap:11px;min-width:0;min-height:74px;padding:12px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh-sm);text-align:left}
+.home-shortcut:hover{transform:translateY(-3px);border-color:#9fe0c0;box-shadow:var(--sh);background:var(--card);filter:none}
+.shortcut-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:var(--soft);color:var(--pri-d)}
+.home-shortcut>span:nth-child(2){display:flex;flex-direction:column;gap:1px;min-width:0}
+.home-shortcut b{font-size:.84rem;font-weight:700;white-space:nowrap}
+.home-shortcut small{font-size:.7rem;color:var(--mut);white-space:nowrap;font-weight:500}
+.home-shortcut i{margin-left:auto;font-style:normal;color:#a3c7b6;font-size:1.2rem}
+
+.home-section-head{margin:0 0 16px}
+.home-section-head h2{font-size:1.45rem;font-weight:800;letter-spacing:-.03em}
+.home-section-head p{margin-top:3px;font-size:.85rem;color:var(--mut)}
+
+/* ---------- Network tiles ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+.net{display:flex;flex-direction:column;overflow:hidden;cursor:pointer;min-width:0;background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:var(--sh-sm);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.net:hover{transform:translateY(-5px);border-color:#9fe0c0;box-shadow:var(--sh-lg)}
+.net-media{aspect-ratio:1/1;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#f6fcf9,#e4f7ed);overflow:hidden}
+[data-theme=dark] .net-media{background:var(--soft)}
+.net-media img{width:100%;height:100%;object-fit:contain}
+.ph{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;background:var(--grad);color:#fff;font-size:2rem;font-weight:800}
+.net>span{padding:14px 10px 2px;text-align:center;font-weight:800;font-size:1.02rem}
+.net-caption{display:block;text-align:center;padding:0 10px 16px;font-size:.74rem;color:var(--pri-d);font-weight:700}
+
+/* ---------- Cards, back links ---------- */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:24px;box-shadow:var(--sh);padding:clamp(20px,4vw,30px);margin-bottom:18px}
+.card h1{font-size:1.6rem;font-weight:800;letter-spacing:-.03em;margin-bottom:14px}
+.back-link{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;margin-bottom:16px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:99px;box-shadow:var(--sh-sm);font-size:.86rem;font-weight:700}
+.back-link:hover{border-color:#9fe0c0;color:var(--pri-d);background:var(--soft);transform:translateY(-1px);box-shadow:var(--sh-sm);filter:none}
+.eyebrow{font-size:.7rem;letter-spacing:.14em;font-weight:800;color:var(--pri-d);margin:0 0 7px}
+
+/* ---------- Buy page ---------- */
+.buy-page,.checkout-page{max-width:640px;margin:0 auto}
+.buy-art{display:grid;place-items:center;aspect-ratio:2/1;max-height:240px;padding:18px;border-radius:18px;background:linear-gradient(160deg,#f6fcf9,#dcf5e8);overflow:hidden}
+[data-theme=dark] .buy-art{background:var(--soft)}
+.buy-art img{width:100%;height:100%;object-fit:contain}
+.buy-art span{font-size:3.4rem;font-weight:800;color:var(--pri-d)}
+.buy-product-info{padding:18px 2px 4px}
+.buy-product-info h1{font-size:1.75rem;margin:0 0 6px}
+.price-range{font-size:1.1rem;font-weight:700;color:var(--pri-d)}
+.buy-options{margin-top:18px}
+.buy-options h2{font-size:1rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 6px}
+@media(min-width:520px){.sizes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:8px 4px;text-align:center;font-weight:800;font-size:.95rem;background:var(--card);color:var(--tx);border:1.5px solid var(--bd);border-radius:14px;cursor:pointer;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.sz small{font-size:.72rem;font-weight:600;color:var(--mut)}
+.sz:hover{border-color:#7fd5ab;background:var(--soft);transform:translateY(-2px)}
+.sz.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 22px rgba(10,154,96,.3)}
+.sz.on small{color:#e3fdf0}
+.product-phone{margin-top:6px}
+.continue-buy{width:100%;margin-top:22px;min-height:56px;font-size:1.05rem}
+.continue-buy:disabled{background:#dce8e1;color:#8aa196;opacity:1}
+[data-theme=dark] .continue-buy:disabled{background:#1f3a2c;color:#7f948a}
+
+/* ---------- Checkout ---------- */
+.checkout-section+.checkout-section{margin-top:28px;padding-top:26px;border-top:1px dashed var(--bd)}
+.checkout-section h2{display:flex;align-items:center;gap:10px;font-size:1.02rem;font-weight:800;letter-spacing:.03em;margin-bottom:12px}
+.checkout-section h2::before{content:"";width:5px;height:18px;border-radius:4px;background:var(--grad)}
+.summary-item{display:flex;align-items:center;gap:13px;padding:14px;background:var(--soft);border:1px solid var(--soft2);border-radius:16px}
+.summary-network{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:50%;background:var(--grad);color:#fff;font-weight:800}
+.summary-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.summary-copy small,.summary-copy span{font-size:.76rem;color:var(--mut)}
+.summary-copy b{font-size:.95rem;overflow-wrap:anywhere}
+.summary-copy strong{color:var(--tx)}
+.summary-price{font-size:.98rem;white-space:nowrap}
+.summary-total{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;font-size:.9rem;color:var(--mut);border-bottom:1px solid var(--bd)}
+.summary-total b{color:var(--tx)}
+.summary-total.grand{border:0;font-size:1.05rem;font-weight:800;color:var(--tx)}
+.summary-total.grand b{font-size:1.3rem;color:var(--pri-d)}
+
+.pay-choice{width:100%;display:flex;align-items:center;gap:13px;min-height:64px;margin-top:12px;padding:12px 16px;text-align:left;border-radius:16px}
+.pay-choice>span:nth-child(2){display:flex;flex-direction:column;gap:2px}
+.pay-choice b{font-size:.98rem}
+.pay-choice small{font-size:.76rem;font-weight:500}
+.pay-dot{width:18px;height:18px;flex:0 0 18px;border-radius:50%;border:2px solid currentColor}
+.pay-arrow{margin-left:auto;font-size:1.2rem}
+.paystack-primary small{color:rgba(255,255,255,.88)}
+.paystack-primary .pay-dot{border-color:#fff;background:#fff;box-shadow:inset 0 0 0 3px #06784a}
+.wallet-choice{background:var(--card);color:var(--tx);border:1.5px solid var(--bd);box-shadow:var(--sh-sm)}
+.wallet-choice:hover{border-color:#7fd5ab;background:var(--soft);box-shadow:var(--sh-sm);filter:none}
+.wallet-choice small{color:var(--mut)}
+.wallet-choice .pay-dot{color:#a9c3b5}
+.wallet-choice .pay-arrow{color:var(--pri-d)}
+#walletNotice:empty{display:none}
+#walletNotice{color:#b42318;font-weight:600}
+
+/* ---------- Track / rows / pills ---------- */
+#v-track{max-width:620px;margin:0 auto}
+#recent .ghost{min-height:36px;padding:0 14px;font-size:.8rem;border-radius:99px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--bd);font-size:.9rem}
+.row:last-child{border-bottom:0}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:.74rem;font-weight:700;text-transform:capitalize}
+.ok{background:#e0f7ea;color:#0f7a43}
+.pe{background:#fff0d3;color:#a15c07}
+.fa{background:#ffe3e1;color:#b42318}
+[data-theme=dark] .ok{background:#12301f;color:#6ee7a0}
+[data-theme=dark] .pe{background:#3a2a10;color:#fbbf5a}
+[data-theme=dark] .fa{background:#3a1816;color:#ff9a92}
+
+/* ---------- Auth ---------- */
+#v-auth{max-width:940px;margin:6px auto 30px}
+.auth-shell{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);overflow:hidden;border-radius:28px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh-lg)}
+.auth-aside{display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,5vw,46px);color:#fff;background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.24),transparent 14rem),linear-gradient(150deg,#0a9459,#06784a 70%,#055f3c)}
+.auth-mark{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);font-size:1.6rem;font-weight:800}
+.auth-eyebrow{margin:22px 0 8px;font-size:.7rem;font-weight:800;letter-spacing:.16em;color:#d2fbe9}
+.auth-aside h2{font-size:clamp(1.8rem,3vw,2.4rem);line-height:1.1;letter-spacing:-.04em;font-weight:800;margin-bottom:12px}
+.auth-aside>p:not(.auth-eyebrow){color:#e6fdf2;font-size:.95rem;line-height:1.7;max-width:340px}
+.auth-benefit{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:.88rem;font-weight:600}
+.auth-benefit span{width:24px;height:24px;flex:0 0 24px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);font-size:.8rem}
+.auth-card{border:0;border-radius:0;box-shadow:none;margin:0;padding:clamp(26px,5vw,46px)}
+.auth-heading h1{font-size:1.75rem;font-weight:800;letter-spacing:-.03em;margin-bottom:4px}
+.auth-heading p{color:var(--mut);font-size:.92rem}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin:20px 0 18px;background:var(--soft);border-radius:16px}
+.auth-tab{min-height:44px;padding:0 10px;background:transparent;color:var(--mut);box-shadow:none;border-radius:12px;font-size:.9rem}
+.auth-tab:hover{transform:none;box-shadow:none;filter:none;color:var(--tx)}
+.auth-tab.active{background:var(--card);color:var(--pri-d);box-shadow:var(--sh-sm)}
+.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;background:var(--card);color:var(--tx);border:1.5px solid var(--bd);box-shadow:var(--sh-sm)}
+.google-btn:hover{border-color:#7fd5ab;background:var(--soft);box-shadow:var(--sh-sm);filter:none}
+.google-btn svg{width:20px;height:20px;flex:0 0 20px}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0 0;color:var(--mut);font-size:.7rem;font-weight:700;letter-spacing:.1em}
+.auth-divider::before,.auth-divider::after{content:"";height:1px;flex:1;background:var(--bd)}
+#authSubmit{width:100%;margin-top:20px;min-height:54px;font-size:1.02rem}
+.text-action{background:none;box-shadow:none;color:var(--pri-d);min-height:0;padding:4px 0;font-size:.82rem;font-weight:700;border-radius:6px}
+.text-action:hover{background:none;box-shadow:none;transform:none;filter:none;text-decoration:underline}
+.auth-forgot{display:block;margin:12px 0 0 auto}
+
+/* ---------- Account / wallet / lists ---------- */
+.account-page{max-width:680px;margin:0 auto}
+.page-heading{margin-bottom:20px}
+.page-heading h1{font-size:clamp(1.7rem,4vw,2.2rem);font-weight:800;letter-spacing:-.035em;margin:4px 0 6px}
+.profile-hero{display:flex;align-items:center;gap:14px;padding:22px;margin-bottom:14px;border-radius:24px;color:#fff;background:linear-gradient(135deg,#0a9459,#06784a);box-shadow:var(--sh-lg)}
+.profile-avatar{width:56px;height:56px;flex:0 0 56px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--pri-d);font-size:1.4rem;font-weight:800}
+.profile-hero .eyebrow{color:#d2fbe9;margin:0}
+.profile-hero h1{font-size:1.2rem;margin:2px 0;font-weight:800}
+.profile-hero .s{color:#e6fdf2}
+.profile-balance{display:flex;align-items:center;gap:12px;padding:14px 16px;margin-bottom:16px;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh-sm)}
+.profile-balance span{flex:1;color:var(--mut);font-size:.85rem;font-weight:600}
+.profile-balance strong{font-size:1.05rem}
+.profile-balance button{min-height:38px;padding:0 14px;font-size:.8rem;border-radius:12px}
+.account-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.account-tile{display:flex;align-items:center;gap:13px;min-height:84px;padding:14px;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh-sm)}
+.account-tile:hover{border-color:#9fe0c0;transform:translateY(-2px);box-shadow:var(--sh);background:var(--card);filter:none}
+.tile-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:var(--soft);color:var(--pri-d)}
+.account-tile span:nth-child(2){display:flex;flex-direction:column;gap:2px;min-width:0}
+.account-tile b{font-size:.95rem}
+.account-tile small{font-size:.76rem;color:var(--mut);font-weight:500}
+.account-tile i{margin-left:auto;font-style:normal;color:#a3c7b6;font-size:1.4rem}
+.account-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding:16px 2px;border-top:1px solid var(--bd)}
+.logout-btn{min-height:40px;padding:0 18px;font-size:.85rem}
+.wallet-panel{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:26px;margin-bottom:16px;border-radius:24px;color:#fff;background:radial-gradient(circle at 90% 0%,rgba(255,255,255,.25),transparent 12rem),linear-gradient(135deg,#0a9459,#06784a);box-shadow:var(--sh-lg)}
+.wallet-label{font-size:.7rem;letter-spacing:.14em;font-weight:800;color:#d2fbe9}
+.wallet-panel h2{font-size:2.2rem;font-weight:800;letter-spacing:-.04em;margin:6px 0}
+.wallet-note{font-size:.82rem;color:#e6fdf2}
+.wallet-symbol{width:56px;height:56px;flex:0 0 56px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);font-size:1.7rem;font-weight:800}
+.compact-card{padding:22px;margin-bottom:16px}
+.compact-card h2{font-size:1.1rem;font-weight:800;margin-bottom:4px}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.section-tag{font-size:.72rem;color:var(--pri-d);background:var(--soft);padding:5px 11px;border-radius:99px;font-weight:700}
+.compact-card .row{font-size:.88rem}
+.home-view-all{text-align:right;margin-top:8px}
+
+/* ---------- Footer ---------- */
+footer{margin-top:20px;padding:50px 20px 36px;background:#062a1c;color:#e4efe9}
+[data-theme=dark] footer{background:#04140d}
+.fw{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:34px}
+footer h4{font-size:.95rem;font-weight:800;margin-bottom:10px;color:#fff}
+footer .s{color:#a6cdb9}
+footer a{display:block;width:fit-content;margin-bottom:8px;color:#8ff0c4;font-size:.9rem}
+footer a:hover{color:#fff}
+.soc{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px}
+.soc a{margin:0}
+.fb{max-width:1120px;margin:28px auto 0;padding-top:20px;border-top:1px solid #14513a;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#8fb8a3;font-size:.82rem}
+
+#wa{position:fixed;right:18px;bottom:18px;z-index:90;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#25d366;box-shadow:0 10px 26px rgba(37,211,102,.4);transition:transform .2s}
+#wa:hover{transform:translateY(-3px) scale(1.05)}
+.bottom-nav{display:none!important}
+
+select{font:inherit;width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);transition:border-color .18s,box-shadow .18s}
+select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(15,169,104,.15)}
+.withdraw-card{border-color:#b8e8d0}
+#wdNotice:empty{display:none}
+.wd-box{padding:16px;border:1px solid var(--soft2);background:var(--soft);border-radius:18px}
+.wd-box>b{display:block;margin-bottom:4px}
+.wd-saved{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--soft2);background:var(--soft);border-radius:16px;margin-top:6px}
+.wd-saved small{display:block;font-size:.68rem;font-weight:800;letter-spacing:.12em;color:var(--pri-d)}
+.wd-saved b{display:block;font-size:1.02rem}
+#wdNotice{color:var(--pri-d);font-weight:600}
+
+/* ---------- Order confirmation ---------- */
+.done-page{max-width:560px;margin:0 auto}
+.done-card{text-align:center}
+.done-badge{width:78px;height:78px;margin:4px auto 14px;border-radius:50%;display:grid;place-items:center;font-size:2.2rem;font-weight:800;color:#fff;background:var(--grad);box-shadow:var(--sh-lg)}
+.done-badge.is-ok{background:linear-gradient(135deg,#34d399,#16a34a)}
+.done-badge.is-fail{background:linear-gradient(135deg,#f87171,#dc2626)}
+.done-card h1{margin-bottom:6px}
+.done-status{margin:14px 0 4px}
+.done-status .pill{font-size:.85rem;padding:6px 16px}
+.done-alert{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:#fff0ee;color:#b42318;font-size:.88rem;font-weight:600;text-align:left}
+[data-theme=dark] .done-alert{background:#3a1816;color:#ff9a92}
+.done-summary{margin:18px 0;padding:4px 16px;text-align:left;background:var(--soft);border:1px solid var(--soft2);border-radius:18px}
+.done-token{margin:18px 0 4px;padding:16px;border-radius:18px;border:1.5px dashed #7fd5ab;background:var(--card)}
+.done-token small{display:block;margin-bottom:8px;font-size:.7rem;font-weight:800;letter-spacing:.14em;color:var(--pri-d)}
+.done-token code{display:block;margin-bottom:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.05rem;font-weight:700;word-break:break-all;user-select:all}
+.done-token .ghost{min-height:40px;padding:0 18px;font-size:.85rem}
+.done-actions{display:grid;gap:10px;margin-top:20px}
+
+.track-sep{border:0;border-top:1px dashed var(--bd);margin:18px 0 4px}
+
+.admin-link{background:var(--soft)}
+.account-tile.admin-tile{background:var(--soft);border-color:#9fe0c0}
+
+/* ---------- Legal pages ---------- */
+.legal-page{max-width:820px;margin:0 auto}
+.legal-card h1{font-size:clamp(1.7rem,4vw,2.3rem);margin-bottom:4px}
+.legal-card h2{font-size:1.08rem;font-weight:800;margin:24px 0 6px;color:var(--tx)}
+.legal-card p,.legal-card li{font-size:.93rem;line-height:1.75;color:var(--mut)}
+.legal-card ul{margin:6px 0 0 18px;padding:0}
+.legal-card b{color:var(--tx)}
+.legal-note{margin-top:14px;font-size:.78rem;line-height:1.6;color:var(--mut);text-align:center}
+.legal-note a{font-weight:700}
+.legal-card .legal-note{text-align:left;margin-top:26px;padding-top:16px;border-top:1px solid var(--bd)}
+
+/* ---------- Responsive ---------- */
+@media(max-width:760px){
+  main{padding:18px 14px 56px}
+  .store-hero{grid-template-columns:minmax(0,1fr) 120px;padding:24px 18px;gap:6px;border-radius:24px}
+  .store-hero h1{font-size:2rem}
+  .store-hero p{font-size:.9rem}
+  .store-hero-art{height:170px}
+  .hero-orbit{width:150px;height:105px}
+  .hero-phone{transform:scale(.8) rotate(7deg)}
+  .hero-float{width:32px;height:32px;font-size:.8rem}
+  .home-account-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
+  .auth-shell{grid-template-columns:1fr;border-radius:24px}
+  .fw{grid-template-columns:1fr;gap:26px}
+}
+@media(max-width:420px){
+  .store-hero{grid-template-columns:1fr}
+  .store-hero-art{display:none}
+  .account-shortcuts{grid-template-columns:1fr}
+  .grid{gap:10px}
+  .sizes{gap:8px}
+  .home-shortcut small{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="icon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.json?v=2">
+<meta name="theme-color" content="#0fa968">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sabrix">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+<header><button class="logo logo-home" id="lg" type="button" onclick="show('home')" aria-label="Go to Sabrix home"></button>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<nav class="header-actions" id="headerMenu" aria-label="Website menu">
+<button id="th" class="tg menu-action" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"><span class="menu-action-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span>Light / Dark mode</span></button>
+<button class="menu-action admin-link hide" id="adminMenu" type="button" onclick="openAdmin()"><span class="menu-action-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.2 8.2 8 9 4.8-.8 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Admin dashboard</span></button>
+<button class="menu-action" onclick="menuGo('track')"><span class="menu-action-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span>Track Order</span></button>
+<button class="menu-action" onclick="menuGo('transactions')"><span class="menu-action-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h14"/><path d="m15 5 3 3-3 3"/><path d="M20 16H6"/><path d="m9 13-3 3 3 3"/></svg></span><span>Transactions</span></button>
+<button class="menu-action" id="accountMenu" onclick="menuGo(user?'account':'auth')"><span class="menu-action-icon"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span><span>My Account</span></button>
+</nav></header>
+<div id="toast" role="status" aria-live="polite"></div>
+<main>
+<section id="v-home" class="app-home">
+<div hidden><span id="hT"></span><span id="hS"></span><span id="homeGreeting"></span><span id="homeSub"></span><span id="homeBal"></span><div id="homeRecent"></div></div>
+<div class="store-hero"><div class="hero-copy"><span class="store-kicker">SABRIX DATA HUB</span><h1>Stay connected.<br><em>Spend less.</em></h1><p>Get affordable data bundles across Ghana's networks. Choose your network, select a bundle and enjoy a simple, secure checkout.</p><div class="store-hero-points"><span>✓ Fast ordering</span><span>✓ Secure payments</span><span>✓ Easy tracking</span></div></div><div class="store-hero-art" aria-hidden="true"><div class="hero-orbit"></div><div class="hero-phone"><div class="hero-phone-speaker"></div><div class="hero-phone-screen"><small>DATA BUNDLE</small><strong>5<span>GB</span></strong><i></i><b>Stay connected</b></div></div><span class="hero-float hero-float-one">4G</span><span class="hero-float hero-float-two">✦</span></div></div>
+<div class="home-account-shortcuts" aria-label="Account shortcuts">
+<button class="home-shortcut" onclick="show(user?'wallet':'auth')"><span class="shortcut-icon wallet-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.2"/></svg></span><span><b>My Wallet</b><small>Balance & top up</small></span><i>›</i></button>
+<button class="home-shortcut" onclick="show(user?'transactions':'auth')"><span class="shortcut-icon transaction-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h14"/><path d="m15 5 3 3-3 3"/><path d="M20 16H6"/><path d="m9 13-3 3 3 3"/></svg></span><span><b>Transactions</b><small>Payment history</small></span><i>›</i></button>
+<button class="home-shortcut" onclick="show(user?'orders':'auth')"><span class="shortcut-icon purchase-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg></span><span><b>My Purchases</b><small>Your data orders</small></span><i>›</i></button>
+<button class="home-shortcut" onclick="show('track')"><span class="shortcut-icon track-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><b>Track Order</b><small>Check delivery</small></span><i>›</i></button>
+</div>
+<div class="home-section-head"><h2>Choose your network</h2><p>Select a network to view available bundles</p></div>
+<div class="grid" id="nets"></div>
+</section>
+<section id="v-buy" class="hide buy-page">
+<button class="back-link" onclick="show('home')">← Back to networks</button>
+<div class="product-page card">
+  <div class="buy-art" id="buyArt"><img id="buyImg" alt="Selected network" hidden><span id="buyInitial">S</span></div>
+  <div class="buy-product-info"><p class="eyebrow">SELECTED NETWORK</p><h1 id="bn"></h1><p class="price-range" id="priceRange"></p><p id="bp" hidden></p></div>
+  <div class="buy-options"><h2>Data size</h2><div class="sizes" id="sizes"></div></div>
+  <div class="product-phone"><label for="ben">Beneficiary phone number *</label><input id="ben" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit number"><small class="field-hint">Enter the number that should receive the data bundle.</small></div>
+  <button id="continueBtn" class="continue-buy" type="button" disabled>Buy now</button>
+</div></section>
+<section id="v-checkout" class="hide checkout-page">
+<button class="back-link" onclick="show('buy')">← Back to bundle</button>
+<div class="checkout-card card">
+  <div class="checkout-section"><h2>MY CONTACT</h2>
+    <label for="byr">Your Phone Number *</label><input id="byr" inputmode="numeric" maxlength="10" placeholder="Enter number here"><small class="field-hint">Enter your 10 digit number, e.g. 0505265279</small>
+    <div id="guest"><label for="em">Email address <span class="optional">(optional)</span></label><input id="em" type="email" placeholder="For your payment receipt"></div>
+  </div>
+  <div class="checkout-section order-summary"><h2>ORDER SUMMARY</h2>
+    <div class="summary-item"><div class="summary-network" id="summaryNetwork">S</div><div class="summary-copy"><small>1 × selected bundle</small><b id="summaryName">Choose a data size</b><span>Beneficiary Phone Number: <strong id="summaryPhone">Not entered</strong></span></div><b class="summary-price" id="summaryPrice">GH₵0.00</b></div>
+    <div class="summary-total"><span>Subtotal</span><b id="summarySubtotal">GH₵0.00</b></div><div class="summary-total grand"><span>TOTAL</span><b id="summaryTotal">GH₵0.00</b></div>
+  </div>
+  <div class="checkout-section payment-section"><h2>PAYMENT METHOD</h2>
+    <p class="field-hint">Pay securely with Mobile Money through Paystack. You will enter the number and provider you want to pay with on the secure payment screen.</p>
+    <button id="payBtn" class="pay-choice paystack-primary" disabled><span class="pay-dot"></span><span><b>Pay with Paystack</b><small>Continue to secure Mobile Money payment</small></span><strong class="pay-arrow">→</strong></button>
+    <button id="walBtn" class="pay-choice wallet-choice hide"><span class="pay-dot"></span><span><b>Pay with Sabrix Wallet</b><small id="walletChoiceHint">Use your available wallet balance</small></span><strong class="pay-arrow">→</strong></button>
+    <p id="walletNotice" class="field-hint" role="status" aria-live="polite"></p>
+    <p class="legal-note">By paying you agree to our <a href="?page=terms" onclick="show('terms');return false">Terms &amp; Conditions</a>, <a href="?page=privacy" onclick="show('privacy');return false">Privacy Policy</a> and <a href="?page=refund" onclick="show('refund');return false">Refund &amp; Delivery Policy</a>.</p>
+  </div>
+</div></section>
+<section id="v-done" class="hide done-page">
+<div class="card done-card">
+  <div class="done-badge" id="doneBadge">…</div>
+  <h1 id="doneTitle">Order received</h1>
+  <p class="s" id="doneSub">Confirming your payment…</p>
+  <div class="done-status"><span class="pill pe" id="donePill">Confirming payment…</span></div>
+  <div class="done-alert hide" id="doneAlert" role="alert"></div>
+  <div class="done-summary">
+    <div class="row"><span>Bundle</span><b id="doneItem">—</b></div>
+    <div class="row"><span>Beneficiary number</span><b id="donePhone">—</b></div>
+    <div class="row"><span>Amount</span><b id="doneAmount">—</b></div>
+    <div class="row"><span>Payment</span><b id="doneMethod">—</b></div>
+  </div>
+  <div class="done-token"><small>YOUR TRACKING ID</small><code id="doneId">—</code><button type="button" class="ghost" id="copyId">Copy ID</button></div>
+  <p class="field-hint">Keep this ID. You can use it any time under Track Order to check your delivery.</p>
+  <div class="done-actions">
+    <button type="button" id="doneTrack">Track this order</button>
+    <button type="button" class="ghost" id="doneAgain">Buy another bundle</button>
+    <button type="button" class="ghost hide" id="doneTx">View transactions</button>
+  </div>
+</div></section>
+<section id="v-track" class="hide"><div class="card"><button class="back-link" onclick="show('home')">← Home</button><h1>Track Order</h1><div id="recent" style="margin-bottom:8px"></div><input id="tid" placeholder="Phone number or tracking ID" autocomplete="off"><small class="field-hint">Search with the phone number you used, or your tracking ID. Your latest orders will show.</small><button style="width:100%;margin-top:10px" id="tbtn">Track</button><div id="tres"></div></div></section>
+<section id="v-auth" class="hide">
+  <button class="back-link" onclick="show('home')">← Home</button>
+  <div class="auth-shell">
+    <div class="auth-aside"><div class="auth-mark">S</div><p class="auth-eyebrow">SABRIX DATA HUB</p><h2>Your data, your way.</h2><p>Sign in to manage your wallet, follow your orders and enjoy a smoother data-buying experience.</p><div class="auth-benefit"><span>✓</span> Easy order tracking</div><div class="auth-benefit"><span>✓</span> Convenient wallet payments</div><div class="auth-benefit"><span>✓</span> Your account in one place</div></div>
+    <div class="card auth-card">
+      <div class="auth-heading"><h1 id="authTitle">Welcome back</h1><p id="authSub">Sign in to continue to your account.</p></div>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" id="tabSignin" role="tab" aria-selected="true">Sign in</button>
+        <button type="button" class="auth-tab" id="tabSignup" role="tab" aria-selected="false">Create account</button>
+      </div>
+      <button type="button" class="google-btn" id="googleBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span id="googleLabel">Continue with Google</span></button>
+      <div class="auth-divider"><span>OR USE YOUR EMAIL</span></div>
+      <form id="loginForm" novalidate>
+        <div id="nameField" class="hide"><label for="an">Full name</label><input id="an" type="text" autocomplete="name" placeholder="e.g. Kwame Mensah"></div>
+        <label for="ae">Email address</label><input id="ae" type="email" autocomplete="email" placeholder="you@example.com">
+        <label for="ap">Password</label><input id="ap" type="password" autocomplete="current-password" placeholder="Enter your password">
+        <small id="pwHint" class="field-hint hide">Use at least 6 characters.</small>
+        <button type="submit" id="authSubmit">Sign in</button>
+        <button type="button" class="text-action auth-forgot" id="forgotBtn">Forgot password?</button>
+      </form>
+      <p class="legal-note">By continuing you agree to our <a href="?page=terms" onclick="show('terms');return false">Terms &amp; Conditions</a>, <a href="?page=privacy" onclick="show('privacy');return false">Privacy Policy</a> and <a href="?page=refund" onclick="show('refund');return false">Refund &amp; Delivery Policy</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section id="v-account" class="hide account-page"><div class="page-heading"><button class="back-link" onclick="show('home')">← Home</button></div><div class="profile-hero"><div class="profile-avatar">S</div><div><p class="eyebrow">MY PROFILE</p><h1 id="profileName">Welcome back</h1><p class="s" id="accountEmail">Your Sabrix account</p></div></div><div class="profile-balance"><span>Wallet Balance</span><strong id="profileBal">GH₵ 0.00</strong><button onclick="show('wallet')">+ Top Up</button></div>
+<div class="account-shortcuts">
+<button class="account-tile admin-tile hide" id="adminTile" type="button" onclick="openAdmin()"><span class="tile-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.2 8.2 8 9 4.8-.8 8-4.5 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></svg></span><span><b>Admin dashboard</b><small>Manage orders, customers, withdrawals and messages</small></span><i>›</i></button>
+<button class="account-tile" onclick="show('wallet')"><span class="tile-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.2"/></svg></span><span><b>My wallet</b><small>Check balance and add money</small></span><i>›</i></button>
+<button class="account-tile" onclick="show('transactions')"><span class="tile-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h14"/><path d="m15 5 3 3-3 3"/><path d="M20 16H6"/><path d="m9 13-3 3 3 3"/></svg></span><span><b>Transactions</b><small>View your payment activity</small></span><i>›</i></button>
+<button class="account-tile" onclick="show('orders')"><span class="tile-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg></span><span><b>My purchases</b><small>Review your data bundle orders</small></span><i>›</i></button>
+<button class="account-tile" onclick="show('track')"><span class="tile-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><b>Track an order</b><small>Check delivery status</small></span><i>›</i></button>
+</div>
+<div class="account-bottom"><span class="s">Signed in securely</span><button class="ghost logout-btn" id="out">Sign out</button></div></section>
+<section id="v-wallet" class="hide account-page"><div class="page-heading"><button class="back-link" onclick="show('home')">← Home</button><p class="eyebrow">YOUR MONEY</p><h1>My wallet</h1><p class="s">Manage your Sabrix wallet balance.</p></div><div class="wallet-panel"><div><span class="wallet-label">AVAILABLE BALANCE</span><h2 id="bal">GH₵0.00</h2><span class="wallet-note">Use your wallet to pay for data bundles</span></div><div class="wallet-symbol">₵</div></div><div class="card compact-card"><h2>Add money to wallet</h2><p class="s">Enter the amount you want to add.</p><label for="top">Amount (GH₵)</label><input id="top" type="number" min="1" step="0.01" placeholder="e.g. 20"><button style="width:100%;margin-top:14px" id="topBtn">Continue to payment</button></div>
+<div class="card compact-card withdraw-card" id="withdrawCard"><h2>Withdraw money</h2><p class="s">Send money from your wallet to your verified Mobile Money number.</p>
+<div id="wdSetup" class="hide"><div class="wd-box">
+<b id="wdSetupTitle">Add your withdrawal number</b>
+<p class="s" id="wdSetupHelp">For your safety we send a 6-digit code to the email you used to create your account.</p>
+<div id="wdSetupForm">
+<label for="wdNet">Mobile Money network</label><select id="wdNet"><option value="MTN">MTN Mobile Money</option><option value="TELECEL">Telecel Cash</option><option value="AT">AirtelTigo Money</option></select>
+<label for="wdPhone">Mobile Money number</label><input id="wdPhone" inputmode="numeric" maxlength="10" placeholder="e.g. 0551234987">
+<label for="wdName">Name on the Mobile Money account</label><input id="wdName" type="text" autocomplete="name" placeholder="Full name">
+<button style="width:100%;margin-top:14px" id="wdSend">Send verification code</button>
+</div>
+<div id="wdCodes" class="hide">
+<p class="s" id="wdSentInfo"></p>
+<label for="wdEmailCode">Code from your email</label><input id="wdEmailCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code">
+<button style="width:100%;margin-top:14px" id="wdConfirm">Verify and save number</button>
+<button type="button" class="text-action" id="wdResend">Resend code</button>
+</div>
+<button type="button" class="text-action hide" id="wdCancel">Cancel</button>
+</div></div>
+<div id="wdMain" class="hide">
+<div class="wd-saved"><div><small>MONEY WILL BE SENT TO</small><b id="wdSavedNum">—</b><span class="s" id="wdSavedName"></span></div><button type="button" class="text-action" id="wdChange">Change number</button></div>
+<label for="wdAmt">Amount (GH₵)</label><input id="wdAmt" type="number" inputmode="decimal" min="5" step="0.01" placeholder="e.g. 20">
+<small class="field-hint" id="wdHint">Minimum GH₵5.00 per withdrawal. Money is sent to your verified Mobile Money number, usually within a few minutes.</small>
+<button style="width:100%;margin-top:14px" id="wdBtn">Withdraw</button>
+</div>
+<p id="wdNotice" class="field-hint" role="status" aria-live="polite"></p>
+<div id="wdList"></div></div></section>
+<section id="v-transactions" class="hide account-page"><div class="page-heading"><button class="back-link" onclick="show('home')">← Home</button><p class="eyebrow">PAYMENT ACTIVITY</p><h1>Transactions</h1><p class="s">A clear record of your data purchases and payment status.</p></div><div class="card compact-card"><div class="section-title"><h2>All transactions</h2><span class="section-tag">Latest first</span></div><div id="tx">Loading transactions…</div></div></section>
+<section id="v-orders" class="hide account-page"><div class="page-heading"><button class="back-link" onclick="show('home')">← Home</button><p class="eyebrow">YOUR PURCHASES</p><h1>My data orders</h1><p class="s">Review the bundles you have purchased and their delivery details.</p></div><div class="card compact-card"><div class="section-title"><h2>Order history</h2><span class="section-tag">Latest first</span></div><div id="ordersList">Loading orders…</div></div></section>
+<section id="v-terms" class="hide legal-page"><button class="back-link" onclick="show('home')">← Home</button>
+<div class="card legal-card"><h1>Terms &amp; Conditions</h1><p class="s">Last updated: <span class="lg-date">5 December 2026</span></p>
+<h2>1. About these terms</h2><p>These terms apply when you use <b class="lg-name">our website</b> ("we", "us") to buy mobile data bundles, top up and use a wallet, and withdraw money. By using the website you agree to them. If you do not agree, please do not use the service.</p>
+<h2>2. Our service</h2><p>We sell data bundles for mobile networks in Ghana (such as MTN, Telecel and AirtelTigo, as shown on the site). Bundles are delivered to the beneficiary phone number you enter at checkout. Unless we say otherwise, we are an independent reseller and are not owned or endorsed by any mobile network.</p>
+<h2>3. Your account</h2><p>You can create an account with your email and a password, or sign in with Google. Keep your password and any verification codes private, and never share them. You are responsible for all activity on your account. Give us correct information. We may suspend or close an account if we suspect fraud or misuse.</p>
+<h2>4. Prices and payment</h2><p>Prices are in Ghana cedis (GH₵) and are shown before you pay. We may change prices at any time, but the price shown at checkout is the price you pay. You can pay with Mobile Money through Paystack or with your wallet balance. A payment processing fee may be included in the price shown at checkout. You confirm that you are allowed to use the payment method you choose.</p>
+<h2>5. Check the number and network</h2><p>Please double-check the beneficiary number and network before you pay. Data sent to a wrong number, or to a number on a different network, cannot be recovered or refunded.</p>
+<h2>6. Delivery</h2><p>Most orders are delivered within minutes, but it can take longer when a network is busy or has problems. Delivery times are estimates, not guarantees. Use your tracking ID, or the phone number you ordered with, on the Track Order page to follow your order.</p>
+<h2>7. Wallet</h2><p>You can top up your wallet by Mobile Money and use it to pay for orders. Your wallet balance is not a bank account, does not earn interest and is not insured. Top-ups are added once the payment is confirmed. If your balance looks wrong, contact us with your payment reference.</p>
+<h2>8. Withdrawals</h2><ul><li>You can withdraw your wallet balance to a Mobile Money number that you have verified. The minimum withdrawal is GH₵5.</li><li>To add or change your withdrawal number, we send a verification code to the email address on your account. Money is only ever sent to your verified number.</li><li>A withdrawal fee may apply. If it does, it is shown before you confirm.</li><li>Most withdrawals are sent within minutes. Some may take longer, or be checked first for your security.</li><li>If a withdrawal cannot be completed, the money is returned to your wallet.</li><li>We may delay or refuse a withdrawal if we suspect fraud, abuse or a mistake.</li></ul>
+<h2>9. Failed orders and refunds</h2><p>Please read our <a href="?page=refund" onclick="show('refund');return false">Refund &amp; Delivery Policy</a>.</p>
+<h2>10. Acceptable use</h2><p>You must not use someone else's payment method without permission, try to bypass our security, exploit errors, use the service for anything unlawful, or abuse our staff. We may suspend accounts and hold amounts that we reasonably believe came from fraud or error.</p>
+<h2>11. Messages from us</h2><p>We send SMS and email about your orders, security codes and withdrawals, and sometimes greetings or offers. Contact us if you want to stop promotional messages.</p>
+<h2>12. Availability and third parties</h2><p>Our service depends on mobile networks, payment, SMS and hosting providers that we do not control. We do not promise that the service will always be available or free of errors.</p>
+<h2>13. Limits on our responsibility</h2><p>As far as the law allows, we are not responsible for indirect or consequential losses, or for losses caused by a wrong number, a network outage or events beyond our control. Our responsibility for any order is limited to the amount you paid for that order.</p>
+<h2>14. Changes to these terms</h2><p>We may update these terms. The date at the top shows the latest version. If you keep using the service after a change, you accept the new terms.</p>
+<h2>15. Governing law</h2><p>These terms are governed by the laws of the Republic of Ghana.</p>
+<h2>16. Contact us</h2><p>Email: <b class="lg-email"></b><br>Phone: <b class="lg-phone"></b><br>WhatsApp: <b class="lg-wa"></b></p>
+<p class="legal-note">See also our <a href="?page=privacy" onclick="show('privacy');return false">Privacy Policy</a> and <a href="?page=refund" onclick="show('refund');return false">Refund &amp; Delivery Policy</a>.</p></div></section>
+
+<section id="v-privacy" class="hide legal-page"><button class="back-link" onclick="show('home')">← Home</button>
+<div class="card legal-card"><h1>Privacy Policy</h1><p class="s">Last updated: <span class="lg-date">5 December 2026</span></p>
+<h2>1. Who we are</h2><p><b class="lg-name">Our website</b> runs this website and is responsible for the personal information described here. You can contact us at <b class="lg-email"></b>.</p>
+<h2>2. What we collect</h2><ul><li><b>Account details:</b> your email address, and your name if you sign in with Google. Your password is handled securely by our sign-in provider; we never see it.</li><li><b>Orders:</b> the buyer phone number, the beneficiary phone number, the bundle, the amount, the tracking ID, the status and the time.</li><li><b>Wallet:</b> your balance, top-ups and withdrawals.</li><li><b>Withdrawal details:</b> the Mobile Money number, network and account name you add for withdrawals.</li><li><b>Payments:</b> Mobile Money payments are handled by Paystack. We do not see or store your Mobile Money PIN. We receive a payment reference and confirmation.</li><li><b>On your device:</b> small items stored in your browser, such as your theme, recent tracking IDs and payments waiting to be confirmed.</li></ul>
+<h2>3. How we use it</h2><p>We use your information to process orders and payments, deliver your data, send confirmations, security codes and alerts by SMS or email, prevent fraud and abuse, give support, and meet our legal duties. We may also send greetings or offers by SMS.</p>
+<h2>4. Who we share it with</h2><p>We share only what is needed with the services that help us run the website: Paystack (payments), our data provider (to deliver bundles to the beneficiary number), Arkesel (SMS), Brevo (email), and Google Firebase and Cloudflare (sign-in, database and hosting). We do not sell your personal information. We may share information when the law requires it.</p>
+<h2>5. Keeping your information safe</h2><p>We use secure connections (HTTPS), restrict access to our systems, and store verification codes in protected form. No system is completely secure, so please keep your password and codes private and never share a code with anyone, including us.</p>
+<h2>6. How long we keep it</h2><p>We keep your information while your account is active and for as long as needed for accounting, disputes and legal reasons. After that we delete or anonymise it.</p>
+<h2>7. Your rights</h2><p>In line with Ghana's Data Protection Act, 2012 (Act 843), you can ask what information we hold about you, ask us to correct it, ask us to delete it (where we are not required to keep it), and object to promotional messages. Contact us using the details below.</p>
+<h2>8. Cookies and browser storage</h2><p>The website stores small items in your browser so that it works properly (for example your theme and recent order IDs). We do not use advertising trackers.</p>
+<h2>9. Children</h2><p>The service is meant for people aged 18 and over. If you are younger, please use it only with a parent or guardian.</p>
+<h2>10. Changes</h2><p>We may update this policy. The date at the top shows the latest version.</p>
+<h2>11. Contact us</h2><p>Email: <b class="lg-email"></b><br>Phone: <b class="lg-phone"></b><br>WhatsApp: <b class="lg-wa"></b></p>
+<p class="legal-note">See also our <a href="?page=terms" onclick="show('terms');return false">Terms &amp; Conditions</a> and <a href="?page=refund" onclick="show('refund');return false">Refund &amp; Delivery Policy</a>.</p></div></section>
+
+<section id="v-refund" class="hide legal-page"><button class="back-link" onclick="show('home')">← Home</button>
+<div class="card legal-card"><h1>Refund &amp; Delivery Policy</h1><p class="s">Last updated: <span class="lg-date">5 December 2026</span></p>
+<h2>1. Delivery</h2><p>Most orders are delivered within minutes. You will get an SMS with your tracking ID, and you can follow your order on the Track Order page using the tracking ID or the phone number you ordered with.</p>
+<h2>2. If your order fails</h2><ul><li><b>Paid with your wallet:</b> if we cannot deliver, the money is returned to your wallet automatically.</li><li><b>Paid with Mobile Money (Paystack):</b> contact us with your tracking ID. We will retry the delivery or refund you, and we aim to sort it out within 24 hours.</li></ul>
+<h2>3. Wrong number or wrong network</h2><p>Data sent to the number you entered cannot be recovered or refunded, even if the number was entered by mistake. Please check the number and network before you pay.</p>
+<h2>4. After delivery</h2><p>Once a bundle is delivered it cannot be cancelled or refunded. How the data is used and when it expires is set by the mobile network.</p>
+<h2>5. Paid twice or not credited</h2><p>If you were charged twice, or a payment or top-up has not been credited, contact us with the payment reference. Payments are normally confirmed automatically, even if your internet drops after you pay.</p>
+<h2>6. Wallet withdrawals</h2><p>You can withdraw your wallet balance to your verified Mobile Money number (minimum GH₵5). If a withdrawal fails, the money is returned to your wallet.</p>
+<h2>7. How to reach us</h2><p>Email: <b class="lg-email"></b><br>Phone: <b class="lg-phone"></b><br>WhatsApp: <b class="lg-wa"></b></p>
+<p class="legal-note">See also our <a href="?page=terms" onclick="show('terms');return false">Terms &amp; Conditions</a> and <a href="?page=privacy" onclick="show('privacy');return false">Privacy Policy</a>.</p></div></section>
+</main>
+<footer><div class="fw">
+<div><div class="logo" id="flg"></div><p class="s" id="fab" style="margin-top:10px"></p><div class="soc" id="soc"></div></div>
+<div><h4>Need help?</h4><p class="s">Use the menu or the shortcuts on the homepage to manage your account and orders.</p></div>
+<div><h4>Contact</h4><a id="fwa" target="_blank" rel="noopener">WhatsApp Support</a><a id="fmail"></a><a id="fph"></a></div>
+<div><h4>Legal</h4><a href="?page=terms" onclick="show('terms');return false">Terms &amp; Conditions</a><a href="?page=privacy" onclick="show('privacy');return false">Privacy Policy</a><a href="?page=refund" onclick="show('refund');return false">Refund &amp; Delivery Policy</a></div></div>
+<div class="fb"><span>© <span id="yr"></span> <span id="fn"></span>. All rights reserved.</span><span id="fnote"></span></div></footer>
+<nav class="bottom-nav" aria-label="Main navigation">
+<button class="bottom-item active" data-view="home" onclick="show('home')"><span>⌂</span><small>Home</small></button>
+<button class="bottom-item" data-view="buy" onclick="show('home');document.getElementById('nets').scrollIntoView({behavior:'smooth'})"><span>⌁</span><small>Buy Data</small></button>
+<button class="bottom-item bottom-center" data-view="track" onclick="show('track')"><span>⌖</span><small>Track</small></button>
+<button class="bottom-item" data-view="transactions" onclick="show(user?'transactions':'auth')"><span>▤</span><small>Activity</small></button>
+<button class="bottom-item" data-view="account" onclick="show(user?'account':'auth')"><span>♙</span><small>Profile</small></button>
+</nav>
+<a id="wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg width="30" height="30" viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11 19.8L3 29l6.4-2A13 13 0 1 0 16 3zm0 2.4a10.6 10.6 0 1 1-5.5 19.7l-.4-.2-3.800 1.200 1.200-3.700-.3-.4A10.600 10.600 0 0 1 16 5.400zm-4 5.200c-.3 0-.7.100-1 .5-.4.400-1.300 1.300-1.300 3s1.400 3.500 1.500 3.700c.2.200 2.700 4.100 6.600 5.600 3.200 1.200 3.900 1 4.600.9.700-.1 2.300-.9 2.600-1.800.3-.9.300-1.600.2-1.800-.1-.2-.4-.3-.8-.5-.4-.2-2.300-1.100-2.600-1.300-.4-.1-.6-.2-.9.200-.3.400-1 1.300-1.200 1.500-.2.300-.4.300-.8.100-.4-.2-1.600-.6-3.100-1.900-1.100-1-1.900-2.300-2.100-2.700-.2-.4 0-.6.200-.8l.6-.7c.2-.2.200-.4.400-.7.100-.3.100-.5 0-.7l-1.200-2.900c-.3-.7-.6-.7-.9-.7z"/></svg></a>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script src="config.js"></script>
+<script>
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth=firebase.auth(),db=firebase.firestore(),fn={httpsCallable:callApi};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=DEFAULTS,cat,item,user,unsubs=[];
+let toastTimer;
+let wdRows=[],rerenderActivity=null,wdId=null,wdIdAmt=0,wdBusy=false,wdAccount=null,wdCanVerify=true,wdEmailHint='',wdSetupMode=false,wdResendAt=0,wdPoll=0,wdInfo={min:5,fee:0};
+let doneUnsub=null,doneFailed=false,orderRef=null,orderSig='',orderCreated=false,payBusy=false;
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',4500)};
+const rec=()=>{try{return JSON.parse(localStorage.ids||'[]')}catch(e){return[]}};
+const recent=()=>{$('recent').innerHTML=rec().length?'<p class="s">Your recent orders</p>'+rec().map(i=>`<button class="ghost" style="margin:0 6px 6px 0" onclick="$('tid').value='${i}';track()">${i.slice(0,6)}…</button>`).join(''):''};
+const show=v=>{if(v!=='done'&&doneUnsub){doneUnsub();doneUnsub=null}if((v==='account'||v==='wallet'||v==='transactions'||v==='orders')&&!user)v='auth';['home','buy','checkout','done','track','auth','account','wallet','transactions','orders','terms','privacy','refund'].forEach(x=>{const e=$('v-'+x);if(e)e.classList.toggle('hide',x!==v)});document.querySelectorAll('.bottom-item').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(v==='wallet'||v==='orders'&&b.dataset.view==='account')));if(v==='track')recent();if(v==='wallet'||v==='transactions'){wdPoll=0;setTimeout(loadWithdrawals,0)}if(v==='account'&&user){$('accountEmail').textContent=user.email||'Your Sabrix account';$('profileName').textContent=(user.displayName||'My Profile')}scrollTo(0,0)};
+const setT=t=>{document.documentElement.dataset.theme=t;localStorage.theme=t;const dark=t==='dark';$('th').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');$('th').setAttribute('title',dark?'Switch to light mode':'Switch to dark mode');$('th').setAttribute('aria-pressed',String(dark));};
+setT(localStorage.theme||'light');$('th').onclick=()=>setT(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('menuToggle').onclick=()=>{const open=$('headerMenu').classList.toggle('menu-open');$('menuToggle').setAttribute('aria-expanded',String(open));$('menuToggle').setAttribute('aria-label',open?'Close menu':'Open menu')};function closeMenu(){$('headerMenu').classList.remove('menu-open');$('menuToggle').setAttribute('aria-expanded','false');$('menuToggle').setAttribute('aria-label','Open menu')}function menuGo(view){if((view==='transactions'||view==='account')&&!user)view='auth';show(view);closeMenu()}document.addEventListener('click',e=>{if(!$('headerMenu').contains(e.target)&&!$('menuToggle').contains(e.target))closeMenu()});
+const FEE=()=>(S.fee||0)/100,C=id=>S.categories.find(c=>c.id===id)||{name:id};
+function applyS(){
+ document.title=S.name+' – Affordable Data Bundles';
+ const lg=`<img src="${esc(S.logo||'icon.png?v=2')}" alt="" onerror="this.style.display='none'">`+`<span>${esc(S.name)}</span>`;$('lg').innerHTML=lg;$('flg').innerHTML=lg;
+ $('hT').textContent=S.heroTitle;$('hS').textContent=S.heroSub;$('fab').textContent=S.about;$('fn').textContent=S.name;
+ $('nets').innerHTML=S.categories.filter(c=>c.enabled!==false).map(c=>`<div class="net" onclick="pick('${esc(c.id)}')"><div class="net-media">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)} logo">`:`<div class="ph">${esc(c.name[0])}</div>`}</div><span>${esc(c.name)}</span><small class="net-caption">Choose network</small></div>`).join('');
+ $('soc').innerHTML=(S.socials||[]).map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`).join('');
+ const wa=`https://wa.me/${S.whatsapp}?text=Hello%20admin,%20I%20need%20help%20with%20my%20order`;$('wa').href=wa;$('fwa').href=wa;
+ $('fmail').textContent='✉️ '+S.email;$('fmail').href='mailto:'+S.email;$('fph').textContent='📞 '+S.phone;$('fph').href='tel:'+S.phone;
+ $('yr').textContent=new Date().getFullYear();$('fnote').textContent=(S.est?'Est. '+S.est+' · ':'')+(S.footerNote||'');
+ const wl=S.whatsapp?'https://wa.me/'+String(S.whatsapp).replace(/\D/g,''):'';
+ document.querySelectorAll('.lg-name').forEach(e=>e.textContent=S.name||'Sabrix Data Hub');
+ document.querySelectorAll('.lg-email').forEach(e=>e.textContent=S.email||'');
+ document.querySelectorAll('.lg-phone').forEach(e=>e.textContent=S.phone||'');
+ document.querySelectorAll('.lg-wa').forEach(e=>e.textContent=wl)}
+applyS();db.collection('settings').doc('site').get().then(d=>{if(d.exists){S={...DEFAULTS,...d.data()};applyS()}}).catch(()=>{});
+function pick(id){resetOrder();cat=C(id);item=null;$('bn').textContent=cat.name;$('bp').textContent='Choose your preferred data size.';
+ const image=$('buyImg'),initial=$('buyInitial');if(cat.img){image.src=cat.img;image.alt=cat.name+' logo';image.hidden=false;initial.hidden=true}else{image.hidden=true;initial.hidden=false;initial.textContent=(cat.name||'S').charAt(0).toUpperCase()}
+ $('summaryNetwork').textContent=(cat.name||'S').charAt(0).toUpperCase();$('summaryName').textContent='Choose a data size';$('summaryPrice').textContent='GH₵0.00';$('summarySubtotal').textContent='GH₵0.00';$('summaryTotal').textContent='GH₵0.00';
+ const prices=(cat.items||[]).map(x=>+x.price).filter(Number.isFinite);$('priceRange').textContent=prices.length?'GH₵'+Math.min(...prices).toFixed(2)+' – GH₵'+Math.max(...prices).toFixed(2):'';
+ $('sizes').innerHTML=(cat.items||[]).map((x,i)=>`<div class="sz" onclick="sel(this,${i})">${esc(x.label)}<small>GH₵${(+x.price).toFixed(2)}</small></div>`).join('');
+ $('continueBtn').disabled=true;$('payBtn').disabled=true;show('buy');refreshSummary()}
+const total=()=>+(item.price*(1+FEE())).toFixed(2),okPhone=p=>/^0\d{9}$/.test(p);
+function sel(el,i){resetOrder();item=cat.items[i];document.querySelectorAll('.sz').forEach(s=>s.classList.remove('on'));el.classList.add('on');
+ $('continueBtn').disabled=false;$('bp').textContent=cat.name+' · '+item.label;refreshSummary()}
+function refreshSummary(){if(!$('summaryName'))return;const phone=$('ben').value.trim();$('summaryPhone').textContent=phone||'Not entered';if(item){$('summaryName').textContent=cat.name+' – '+item.label;$('summaryPrice').textContent='GH₵'+total().toFixed(2);$('summarySubtotal').textContent='GH₵'+total().toFixed(2);$('summaryTotal').textContent='GH₵'+total().toFixed(2)}else{$('summaryName').textContent='Choose a data size';$('summaryPrice').textContent='GH₵0.00';$('summarySubtotal').textContent='GH₵0.00';$('summaryTotal').textContent='GH₵0.00'}}
+$('ben').addEventListener('input',()=>{refreshSummary();$('continueBtn').disabled=!(item&&okPhone($('ben').value.trim()))});
+$('continueBtn').onclick=()=>{if(!item)return toast('Choose a data size first');if(!okPhone($('ben').value.trim()))return toast('Enter a valid 10-digit beneficiary number');refreshSummary();$('payBtn').disabled=false;$('payBtn').innerHTML='<span class="pay-dot"></span><span><b>Pay with Paystack</b><small>GH₵'+total().toFixed(2)+' · Secure Mobile Money payment</small></span><strong class="pay-arrow">→</strong>';if(user){$('walBtn').classList.remove('hide');$('walletChoiceHint').textContent='Available balance: GH₵'+walletBalance.toFixed(2)}$('walletNotice').textContent='';show('checkout')};
+function resetOrder(){orderRef=null;orderSig='';orderCreated=false}
+function setPayBusy(b){payBusy=b;$('payBtn').disabled=b;$('walBtn').disabled=b}
+// One checkout = one order. Clicking again re-uses the same order, so nothing is ever charged twice.
+async function newOrder(method){const b=$('ben').value.trim(),by=$('byr').value.trim();if(!item)return toast('Select an option');if(!okPhone(b))return toast('Enter a valid 10-digit number');if(!okPhone(by))return toast('Enter your 10-digit phone number');
+ const sig=[cat.id,item.label,b,by,$('em').value,method,user?user.uid:''].join('|');
+ if(!orderRef||orderSig!==sig){orderRef=db.collection('orders').doc();orderSig=sig;orderCreated=false}
+ if(!orderCreated){
+  await orderRef.set({id:orderRef.id,uid:user?user.uid:null,network:cat.id,netName:cat.name,label:item.label,gb:item.gb||0,price:+item.price,phone:b,buyerPhone:by,email:$('em').value||(b+'@subrexdatahub.com'),method,status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()});
+  orderCreated=true;
+ }
+ return orderRef.id}
+$('payBtn').onclick=async()=>{
+ if(payBusy)return;setPayBusy(true);
+ try{
+  const id=await newOrder('paystack');if(!id)return;
+  let paid=false;
+  PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user?user.email:($('em').value||$('ben').value+'@subrexdatahub.com'),amount:Math.round(total()*100),currency:'GHS',ref:id,channels:['mobile_money'],metadata:{orderId:id},
+   callback:r=>{paid=true;addPending('o',id);resetOrder();showConfirmation(id,'paystack');
+    callPublic('verifyAndDeliver',{reference:r.reference,orderId:id}).then(()=>removePending('o',id)).catch(e=>showDoneAlert('We received your payment but could not confirm it just yet ('+e.message+'). Keep your tracking ID. Your order will complete automatically as soon as your internet connection is back.'))},
+   onClose:()=>{if(!paid){resetOrder();toast('Payment cancelled')}}}).openIframe();
+ }catch(e){toast((e&&e.message)||'Could not start the payment. Please try again.')}
+ finally{setPayBusy(false)}
+};
+$('walBtn').onclick=async()=>{
+ if(payBusy)return;
+ if(!user)return toast('Sign in to use your Sabrix Wallet');
+ const due=total();
+ if(walletBalance<due){$('walletNotice').textContent='You do not have enough available wallet balance. Your balance is GH₵'+walletBalance.toFixed(2)+' and this order costs GH₵'+due.toFixed(2)+'. Please use Paystack or add money to your wallet.';toast('Insufficient wallet balance. Please use Paystack.');return;}
+ setPayBusy(true);
+ let id;
+ try{id=await newOrder('wallet')}catch(e){setPayBusy(false);return toast((e&&e.message)||'Could not create your order. Please try again.')}
+ if(!id){setPayBusy(false);return}
+ showConfirmation(id,'wallet');
+ try{
+  await fn.httpsCallable('walletBuy')({orderId:id});
+  resetOrder();
+ }catch(e){
+  const msg=e&&e.message?e.message:'Wallet payment could not be completed';
+  doneFailed=true;setDoneStatus('error');
+  showDoneAlert(msg+'. Check your wallet balance and Transactions before trying again, and contact support with your tracking ID if you were charged.');
+ }finally{setPayBusy(false)}
+};
+const DONE={
+ pending:{t:'Order received',s:'Confirming your payment…',pill:'Confirming payment…',cls:'pe',badge:'…',bc:''},
+ processing:{t:'Order placed',s:'Your data bundle is being delivered. This usually takes a few minutes.',pill:'Delivering your data…',cls:'pe',badge:'✓',bc:''},
+ delivered:{t:'Data delivered',s:'Your data bundle has been sent to the beneficiary number.',pill:'Delivered ✅',cls:'ok',badge:'✓',bc:'is-ok'},
+ failed:{t:'Delivery failed',s:'We could not deliver this bundle. Please contact support with your tracking ID.',pill:'Failed',cls:'fa',badge:'✕',bc:'is-fail'},
+ error:{t:'Payment not completed',s:'Your order was not completed.',pill:'Not completed',cls:'fa',badge:'✕',bc:'is-fail'}
+};
+function setDoneStatus(st){const d=DONE[st]||DONE.pending;
+ $('doneTitle').textContent=d.t;$('doneSub').textContent=d.s;
+ $('donePill').textContent=d.pill;$('donePill').className='pill '+d.cls;
+ $('doneBadge').textContent=d.badge;$('doneBadge').className='done-badge '+d.bc}
+function showDoneAlert(msg){$('doneAlert').textContent=msg;$('doneAlert').classList.remove('hide')}
+// Confirmation page: shown right after you tap buy, with your tracking ID and live delivery status
+function showConfirmation(id,method){
+ if(doneUnsub){doneUnsub();doneUnsub=null}
+ doneFailed=false;
+ try{localStorage.ids=JSON.stringify([id,...rec().filter(x=>x!==id)].slice(0,10))}catch(e){}
+ $('tid').value=id;$('doneId').textContent=id;
+ $('doneAlert').classList.add('hide');
+ $('doneItem').textContent=((cat&&cat.name)||'')+' '+((item&&item.label)||'');
+ $('donePhone').textContent=$('ben').value.trim();
+ $('doneAmount').textContent=item?'GH₵'+total().toFixed(2):'';
+ $('doneMethod').textContent=method==='wallet'?'Sabrix Wallet':'Paystack (Mobile Money)';
+ $('doneTx').classList.toggle('hide',!user);
+ setDoneStatus('pending');show('done');
+ doneUnsub=db.collection('orders').doc(id).onSnapshot(d=>{if(!d.exists)return;const st=d.data().status;if(doneFailed&&st==='pending')return;if(st==='failed')doneFailed=false;setDoneStatus(st)},()=>{});
+}
+$('copyId').onclick=()=>{const id=$('doneId').textContent,hint=()=>toast('Press and hold the ID to copy it');
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(()=>toast('Tracking ID copied')).catch(hint);else hint()};
+$('doneTrack').onclick=()=>{$('tid').value=$('doneId').textContent;show('track');track()};
+$('doneAgain').onclick=()=>show('home');
+$('doneTx').onclick=()=>show('transactions');
+/* track() is defined further below */
+const pc=s=>s=='delivered'?'ok':s=='failed'?'fa':'pe';
+/* card() is defined further below */
+
+/* ---------- Sign in / Create account / Google ---------- */
+let authMode='signin';
+function setAuthMode(m){
+ authMode=m;const up=m==='signup';
+ $('tabSignin').classList.toggle('active',!up);$('tabSignup').classList.toggle('active',up);
+ $('tabSignin').setAttribute('aria-selected',String(!up));$('tabSignup').setAttribute('aria-selected',String(up));
+ $('nameField').classList.toggle('hide',!up);$('pwHint').classList.toggle('hide',!up);$('forgotBtn').classList.toggle('hide',up);
+ $('authTitle').textContent=up?'Create your account':'Welcome back';
+ $('authSub').textContent=up?"Join Sabrix in seconds. It's free.":'Sign in to continue to your account.';
+ $('authSubmit').textContent=up?'Create account':'Sign in';
+ $('googleLabel').textContent=up?'Sign up with Google':'Continue with Google';
+ $('ap').setAttribute('autocomplete',up?'new-password':'current-password');
+}
+$('tabSignin').onclick=()=>setAuthMode('signin');
+$('tabSignup').onclick=()=>setAuthMode('signup');
+function authError(e){
+ const m={
+  'auth/email-already-in-use':'This email already has an account. Please sign in instead.',
+  'auth/invalid-email':'That email address does not look right.',
+  'auth/weak-password':'Password is too weak. Use at least 6 characters.',
+  'auth/user-not-found':'No account found with that email.',
+  'auth/wrong-password':'Incorrect email or password.',
+  'auth/invalid-credential':'Incorrect email or password.',
+  'auth/invalid-login-credentials':'Incorrect email or password.',
+  'auth/too-many-requests':'Too many attempts. Please wait a moment and try again.',
+  'auth/network-request-failed':'Network problem. Check your internet and try again.',
+  'auth/operation-not-allowed':'This sign-in method is not turned on yet. Enable it in Firebase Console > Authentication > Sign-in method.',
+  'auth/unauthorized-domain':'This website address is not authorised for sign-in. Add it in Firebase Console > Authentication > Settings > Authorized domains.',
+  'auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.',
+  'auth/account-exists-with-different-credential':'An account already exists with this email using a different sign-in method.'
+ };
+ return m[e&&e.code]||(e&&e.message)||'Something went wrong. Please try again.';
+}
+// Make sure every signed-in person has a wallet profile (never blocks sign-in if it fails)
+async function ensureUserDoc(u){
+ try{
+  const ref=db.collection('users').doc(u.uid),s=await ref.get();
+  if(!s.exists)await ref.set({email:u.email||'',balance:0,created:firebase.firestore.FieldValue.serverTimestamp(),lastActive:firebase.firestore.FieldValue.serverTimestamp()});
+ }catch(e){}
+}
+async function submitAuth(){
+ const email=$('ae').value.trim(),pass=$('ap').value,name=$('an').value.trim(),up=authMode==='signup';
+ if(up&&!name)return toast('Please enter your full name');
+ if(!email)return toast('Please enter your email address');
+ if(!pass)return toast('Please enter your password');
+ if(up&&pass.length<6)return toast('Password must be at least 6 characters');
+ const btn=$('authSubmit'),label=btn.textContent;btn.disabled=true;btn.textContent='Please wait…';
+ try{
+  if(up){
+   const c=await auth.createUserWithEmailAndPassword(email,pass);
+   await c.user.updateProfile({displayName:name}).catch(()=>{});
+   await ensureUserDoc(c.user);
+   toast('Account created. Welcome to Sabrix!');
+  }else{
+   await auth.signInWithEmailAndPassword(email,pass);
+  }
+ }catch(e){toast(authError(e))}
+ finally{btn.disabled=false;btn.textContent=label}
+}
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();submitAuth()});
+$('googleBtn').onclick=async()=>{
+ const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+ const btn=$('googleBtn');btn.disabled=true;
+ try{
+  const c=await auth.signInWithPopup(p);
+  await ensureUserDoc(c.user);
+ }catch(e){
+  if(e&&(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'))return;
+  if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){
+   try{await auth.signInWithRedirect(p);return}catch(e2){e=e2}
+  }
+  toast(authError(e));
+ }finally{btn.disabled=false}
+};
+auth.getRedirectResult().then(r=>{if(r&&r.user)return ensureUserDoc(r.user)}).catch(e=>{if(e&&e.code)toast(authError(e))});
+$('forgotBtn').onclick=async()=>{
+ const email=$('ae').value.trim();
+ if(!email)return toast('Type your email above first, then tap Forgot password');
+ try{await auth.sendPasswordResetEmail(email);toast('Password reset link sent. Check your email.')}catch(e){toast(authError(e))}
+};
+$('out').onclick=()=>auth.signOut().then(()=>show('home'));
+
+let walletBalance=0;
+auth.onAuthStateChanged(u=>{user=u;setTimeout(recoverPending,800);checkAdmin();unsubs.forEach(f=>f());unsubs=[];$('accountMenu').querySelector('span:last-child').textContent='My Account';$('guest').classList.toggle('hide',!!u);$('walBtn').classList.toggle('hide',!u);
+ if(!u){wdRows=[];rerenderActivity=null;walletBalance=0;$('homeGreeting').textContent='Hello there! 👋';$('homeBal').textContent='Sign in to view';$('profileBal').textContent='GH₵ 0.00';$('homeRecent').innerHTML='<p class="s">Sign in to see your latest transactions.</p>';if(!$('v-auth').classList.contains('hide'))show('auth');return;}
+ // Keep customers on the public homepage after sign-in; account tools are separate pages.
+ if(!$('v-auth').classList.contains('hide'))show('home');
+ $('accountEmail').textContent=u.email||'Your Sabrix account';
+ db.collection('users').doc(u.uid).update({lastActive:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
+ unsubs.push(db.collection('users').doc(u.uid).onSnapshot(d=>{const balance=+(((d.data()||{}).balance)||0);walletBalance=balance;$('bal').textContent='GH₵'+balance.toFixed(2);$('homeBal').textContent='GH₵ '+balance.toFixed(2);$('profileBal').textContent='GH₵ '+balance.toFixed(2);$('walletChoiceHint').textContent='Available balance: GH₵'+balance.toFixed(2);$('homeGreeting').textContent='Hello'+(u.displayName?' , '+u.displayName.split(' ')[0]:' there')+'! 👋';$('homeSub').textContent='Good to see you. Stay connected for less.'}));
+ let orderDocs=[],topupDocs=[];
+ const renderActivity=()=>{
+  const purchases=orderDocs.filter(d=>d.data().status!=='pending').map(d=>{const o=d.data();const when=o.created&&o.created.toDate?o.created.toDate().toLocaleString():'';return {time:o.created&&o.created.toMillis?o.created.toMillis():0,order:true,html:`<div class="row"><span><b>${esc(o.netName||o.network)} ${esc(o.label)}</b><br><small class="s">Data purchase · ${esc(o.phone)} ${when?' · '+esc(when):''}</small></span><span style="text-align:right"><b>GH₵${(+o.price).toFixed(2)}</b><br><span class="pill ${pc(o.status)}">${esc(o.status)}</span></span></div>`}});
+  const topups=topupDocs.map(d=>{const o=d.data();const when=o.created&&o.created.toDate?o.created.toDate().toLocaleString():'';return {time:o.created&&o.created.toMillis?o.created.toMillis():0,order:false,html:`<div class="row"><span><b>Wallet top-up</b><br><small class="s">Added to your Sabrix wallet${when?' · '+esc(when):''}</small></span><span style="text-align:right"><b>+GH₵${(+o.amount).toFixed(2)}</b><br><span class="pill ok">Successful</span></span></div>`}});
+  const wds=wdRows.map(x=>({time:x.created?Date.parse(x.created):0,html:wdRow(x)}));
+  const all=[...purchases,...topups,...wds].sort((a,b)=>b.time-a.time);
+  $('tx').innerHTML=all.length?all.map(x=>x.html).join(''):'<p class="s">No transactions yet. Your wallet top-ups and data purchases will appear here.</p>'; $('homeRecent').innerHTML=all.length?all.slice(0,3).map(x=>x.html).join('')+'<p class="home-view-all"><button class="text-action" onclick="show(\'transactions\')">View all transactions →</button></p>':'<p class="s">No transactions yet. Your recent purchases and wallet top-ups will appear here.</p>'; 
+  $('ordersList').innerHTML=purchases.length?purchases.map(x=>x.html).join(''):'<p class="s">You have not placed any data orders yet.</p>';
+ };
+ rerenderActivity=renderActivity;
+ unsubs.push(db.collection('orders').where('uid','==',u.uid).orderBy('created','desc').limit(50).onSnapshot(s=>{orderDocs=s.docs;renderActivity()}));
+ unsubs.push(db.collection('topups').where('uid','==',u.uid).onSnapshot(s=>{topupDocs=s.docs;renderActivity()}));
+});
+const SX={url:'https://sabrix-api.tidev66.workers.dev'};
+async function callPublic(name,body){
+ const r=await fetch(SX.url+'/'+name,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||('Request failed ('+r.status+')'));
+ return j;
+}
+async function callAuth(name,body){
+ if(!user)throw new Error('Please sign in');
+ const token=await user.getIdToken();
+ const r=await fetch(SX.url+'/'+name,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body||{})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||('Request failed ('+r.status+')'));
+ return j;
+}
+/* Payments the browser saw succeed but that are not confirmed yet. They are retried automatically
+   (when the page opens, when you sign in, and when the internet comes back). The server also gets a
+   Paystack webhook, so payments are completed even if this device is offline. */
+function getPending(){try{return JSON.parse(localStorage.pendingPay||'[]')}catch(e){return[]}}
+function setPending(a){try{localStorage.pendingPay=JSON.stringify(a)}catch(e){}}
+function addPending(k,r){setPending([...getPending().filter(x=>!(x.k===k&&x.r===r)),{k,r,t:Date.now()}])}
+function removePending(k,r){setPending(getPending().filter(x=>!(x.k===k&&x.r===r)))}
+const expired=(k,r)=>{const p=getPending().find(x=>x.k===k&&x.r===r);return !!p&&Date.now()-p.t>864e5};
+async function creditTopup(ref,quiet){
+ try{
+  const res0=await fn.httpsCallable('verifyTopup')({reference:ref}),res=(res0&&res0.data&&typeof res0.data==='object')?res0.data:res0;
+  removePending('t',ref);
+  if(!(quiet&&res&&res.already))toast(quiet?'We found your earlier payment and added it to your wallet ✅':'Wallet funded ✅');
+  return true;
+ }catch(e){
+  const msg=(e&&e.message)||'';
+  if(/already been used/i.test(msg)){removePending('t',ref);return true}
+  if(expired('t',ref))removePending('t',ref);
+  if(!quiet)toast('Payment received. Your wallet will be credited automatically as soon as it is confirmed. Reference: '+ref);
+  return false;
+ }
+}
+async function recoverOrder(id){
+ let st;
+ try{const d=await db.collection('orders').doc(id).get();st=d.exists?d.data().status:'missing'}catch(e){return}
+ if(st!=='pending'){removePending('o',id);if(st==='delivered'||st==='processing')toast('Your earlier order was completed ✅');return}
+ try{await callPublic('verifyAndDeliver',{orderId:id,reference:id});removePending('o',id);toast('Your earlier order was completed ✅')}
+ catch(e){if(expired('o',id))removePending('o',id)}
+}
+let recovering=false;
+async function recoverPending(){
+ if(recovering)return;recovering=true;
+ try{
+  try{const old=JSON.parse(localStorage.pendingTop||'[]');if(old.length){old.forEach(r=>addPending('t',r));localStorage.removeItem('pendingTop')}}catch(e){}
+  for(const p of getPending()){
+   if(p.k==='o')await recoverOrder(p.r);
+   else if(p.k==='t'&&user)await creditTopup(p.r,true);
+  }
+ }finally{recovering=false}
+}
+window.addEventListener('online',()=>setTimeout(recoverPending,500));
+$('topBtn').onclick=()=>{const a=+$('top').value;if(!user||a<1)return toast('Enter an amount');
+ const btn=$('topBtn');btn.disabled=true;setTimeout(()=>{btn.disabled=false},2500);
+ PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user.email,amount:Math.round(a*100),currency:'GHS',ref:'TOP'+Date.now(),channels:['mobile_money'],metadata:{uid:user.uid,type:'topup'},
+  callback:r=>{addPending('t',r.reference);creditTopup(r.reference)},onClose(){}}).openIframe()};
+
+/* ---------- Track an order: by phone number or tracking ID ---------- */
+const fmtDate=c=>{try{const d=c&&c.toDate?c.toDate():(c?new Date(c):null);return d&&!isNaN(d)?d.toLocaleString():''}catch(e){return''}};
+const card=o=>`<div style="margin-top:14px"><div class="row"><span>Tracking ID</span><b style="word-break:break-all;text-align:right">${esc(o.id)}</b></div><div class="row"><span>Item</span><b>${esc(o.netName)} ${esc(o.label)}</b></div><div class="row"><span>Number</span><b>${esc(o.phone)}</b></div>${fmtDate(o.created)?`<div class="row"><span>Date</span><b>${esc(fmtDate(o.created))}</b></div>`:''}<div class="row"><span>Status</span><span class="pill ${pc(o.status)}">${esc(o.status)}</span></div></div>`;
+const helpLine=()=>`<p class="s" style="margin-top:14px">Delayed? <a href="${$('wa').href}">Chat admin on WhatsApp</a></p>`;
+async function track(){
+ const q=$('tid').value.trim();if(!q)return;
+ const box=$('tres');
+ if(/^0\d{9}$/.test(q)){
+  box.innerHTML='<p class="s" style="margin-top:14px">Searching recent orders…</p>';
+  try{
+   const r=await callPublic('trackByPhone',{phone:q}),list=(r&&r.orders)||[];
+   box.innerHTML=list.length?'<p class="s" style="margin-top:14px">Recent orders for '+esc(q)+'</p>'+list.map(card).join('<hr class="track-sep">')+helpLine():'<p class="s" style="margin-top:14px">No recent orders found for this number.</p>';
+  }catch(e){box.innerHTML='<p class="s" style="margin-top:14px">We could not search right now. Please check your internet and try again.</p>'}
+  return;
+ }
+ let d=null;
+ try{d=await db.collection('orders').doc(q).get()}catch(e){}
+ box.innerHTML=d&&d.exists?card(d.data())+helpLine():'<p class="s" style="margin-top:14px">No order found. Check your tracking ID, or search with the phone number you used.</p>';
+}
+$('tbtn').onclick=track;
+$('tid').addEventListener('keydown',e=>{if(e.key==='Enter')track()});
+
+/* ---------- Withdraw to Mobile Money ---------- */
+const wdNames={MTN:'MTN',TELECEL:'Telecel',AT:'AirtelTigo'};
+const wdLabel={processing:['Processing','pe'],paid:['Sent','ok'],review:['Pending','pe'],failed:['Failed · refunded','fa']};
+const wdRow=x=>{const l=wdLabel[x.status]||wdLabel.processing,when=fmtDate(x.created);return `<div class="row"><span><b>Withdrawal to Mobile Money</b><br><small class="s">${esc(wdNames[x.network]||x.network)} ${esc(x.phone)}${when?' · '+esc(when):''}</small></span><span style="text-align:right"><b>-GH₵${(+x.amount).toFixed(2)}</b><br><span class="pill ${l[1]}">${l[0]}</span></span></div>`};
+const newId=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():[...Array(32)].map(()=>Math.floor(Math.random()*16).toString(16)).join('');
+function showWd(){
+ const setup=!wdAccount||wdSetupMode;
+ $('wdSetup').classList.toggle('hide',!setup);$('wdMain').classList.toggle('hide',setup);
+ $('wdSetupTitle').textContent=wdAccount?'Change your withdrawal number':'Add your withdrawal number';
+ $('wdCancel').classList.toggle('hide',!wdAccount);
+ if(wdAccount){$('wdSavedNum').textContent=(wdNames[wdAccount.network]||wdAccount.network)+' · '+wdAccount.phone;$('wdSavedName').textContent=wdAccount.name||''}
+ $('wdSetupHelp').textContent='For your safety we send a 6-digit code to the email you used to create your account ('+(wdEmailHint||'your email')+').'+(wdCanVerify?'':' Verification is not switched on yet, so please contact support.');
+}
+function resetCodes(){$('wdCodes').classList.add('hide');$('wdSetupForm').classList.remove('hide');$('wdEmailCode').value='';$('wdNotice').textContent=''}
+async function loadWithdrawals(){
+ if(!user)return;
+ if(!$('wdName').value&&user.displayName)$('wdName').value=user.displayName;
+ try{
+  const r=await callAuth('myWithdrawals',{});
+  wdInfo={min:+r.min||5,fee:+r.fee||0};wdRows=r.withdrawals||[];
+  wdAccount=r.account||null;wdCanVerify=r.canVerify!==false;wdEmailHint=r.email||'';
+  $('wdHint').textContent='Minimum GH₵'+wdInfo.min.toFixed(2)+' per withdrawal.'+(wdInfo.fee?' A GH₵'+wdInfo.fee.toFixed(2)+' fee applies.':'')+' Money is sent to your verified Mobile Money number, usually within a few minutes.';
+  $('wdList').innerHTML=wdRows.length?'<p class="s" style="margin-top:16px"><b>Recent withdrawals</b></p>'+wdRows.slice(0,5).map(wdRow).join(''):'';
+  showWd();
+  if(rerenderActivity)rerenderActivity();
+  if(wdRows.some(x=>x.status==='processing')&&wdPoll<10){wdPoll++;setTimeout(loadWithdrawals,20000)}
+ }catch(e){}
+}
+/* Adding or changing the withdrawal number: a code goes to the account email AND by SMS; both must be entered */
+async function sendCodes(){
+ const phone=$('wdPhone').value.trim(),name=$('wdName').value.trim(),net=$('wdNet').value,notice=$('wdNotice');
+ notice.textContent='';
+ if(!okPhone(phone))return toast('Enter a valid 10-digit Mobile Money number');
+ if(name.length<2)return toast('Enter the name on your Mobile Money account');
+ const b=$('wdSend'),rb=$('wdResend'),label=b.textContent;b.disabled=true;rb.disabled=true;b.textContent='Sending…';
+ try{
+  const r=await callAuth('startPayoutVerification',{network:net,phone,name});
+  wdResendAt=Date.now()+60000;
+  $('wdSetupForm').classList.add('hide');$('wdCodes').classList.remove('hide');
+  $('wdSentInfo').textContent='We sent a 6-digit code to '+(r.email||'your email')+'. It expires in 10 minutes. Check your spam folder if you do not see it.';
+  toast('Code sent to your email');
+ }catch(e){notice.textContent=(e&&e.message)||'Could not send the codes. Please try again.';toast(notice.textContent)}
+ finally{b.disabled=false;rb.disabled=false;b.textContent=label}
+}
+$('wdSend').onclick=sendCodes;
+$('wdResend').onclick=()=>{if(Date.now()<wdResendAt)return toast('Please wait a minute before asking for a new code');sendCodes()};
+$('wdChange').onclick=()=>{wdSetupMode=true;resetCodes();showWd()};
+$('wdCancel').onclick=()=>{wdSetupMode=false;resetCodes();showWd()};
+$('wdConfirm').onclick=async()=>{
+ const e=$('wdEmailCode').value.trim();
+ if(!/^\d{6}$/.test(e))return toast('Enter the 6-digit code from your email');
+ const b=$('wdConfirm'),label=b.textContent;b.disabled=true;b.textContent='Verifying…';
+ try{
+  const r=await callAuth('confirmPayoutNumber',{emailCode:e});
+  wdAccount=r.account;wdSetupMode=false;resetCodes();$('wdPhone').value='';
+  toast('Withdrawal number saved ✅');showWd();$('wdNotice').textContent='Your withdrawal number is saved. You can now withdraw to it.';loadWithdrawals();
+ }catch(err){const n=$('wdNotice');n.textContent=(err&&err.message)||'Verification failed. Please try again.';toast(n.textContent)}
+ finally{b.disabled=false;b.textContent=label}
+};
+/* Withdrawing: always to the verified number saved on the account */
+$('wdBtn').onclick=async()=>{
+ if(wdBusy||!user)return;
+ if(!wdAccount)return toast('Add and verify your withdrawal number first');
+ const amount=Math.round(+$('wdAmt').value*100)/100,notice=$('wdNotice');
+ notice.textContent='';
+ if(!(amount>=wdInfo.min))return toast('The minimum withdrawal is GH₵'+wdInfo.min.toFixed(2));
+ if(amount>walletBalance)return toast('You only have GH₵'+walletBalance.toFixed(2)+' in your wallet');
+ if(amount<=wdInfo.fee)return toast('That amount is too small after the withdrawal fee');
+ const get=(amount-wdInfo.fee).toFixed(2);
+ if(!confirm('Withdraw GH₵'+amount.toFixed(2)+' to '+(wdNames[wdAccount.network]||'')+' '+wdAccount.phone+' ('+(wdAccount.name||'')+')?'+(wdInfo.fee?'\nA fee of GH₵'+wdInfo.fee.toFixed(2)+' applies, so you will receive GH₵'+get+'.':'')))return;
+ wdBusy=true;$('wdBtn').disabled=true;$('wdBtn').textContent='Processing…';
+ if(wdId&&wdIdAmt!==amount)wdId=null;
+ if(!wdId){wdId='wd-'+newId();wdIdAmt=amount}
+ try{
+  const r=await callAuth('requestWithdrawal',{requestId:wdId,amount});
+  wdId=null;
+  notice.textContent=r.message||'';
+  if(r.ok!==false)$('wdAmt').value='';
+  toast(r.ok===false?'Withdrawal not completed':'Withdrawal requested ✅');
+  wdPoll=0;loadWithdrawals();
+ }catch(e){
+  const msg=(e&&e.message)||'';
+  // A network drop keeps the same request id, so tapping again can never withdraw twice
+  if(!/failed to fetch|network|load failed/i.test(msg))wdId=null;
+  notice.textContent=msg||'Could not send the withdrawal. Please try again.';
+  toast(notice.textContent);
+ }finally{wdBusy=false;$('wdBtn').disabled=false;$('wdBtn').textContent='Withdraw'}
+};
+/* Opening a tracking link from an SMS (…/?track=ORDER_ID) goes straight to that order */
+(function(){try{const t=new URLSearchParams(location.search).get('track');if(t){$('tid').value=t.trim().slice(0,60);show('track');track()}}catch(e){}})();
+
+/* Admin link: shown only to signed-in admins, and takes them to the admin dashboard */
+let isAdmin=false,adminHref='/admin/';
+function showAdminLinks(){['adminMenu','adminTile'].forEach(id=>$(id).classList.toggle('hide',!isAdmin))}
+async function checkAdmin(){
+ const me=user;isAdmin=false;showAdminLinks();
+ if(!me)return;
+ try{const r=await callAuth('adminInfo',{});if(user===me){isAdmin=!!r.admin;adminHref=r.url||'/admin/'}}catch(e){isAdmin=false}
+ showAdminLinks();
+}
+function openAdmin(){closeMenu();location.href=adminHref||'/admin/'}
+/* Opening a policy link (…/?page=terms, privacy or refund) shows that page */
+(function(){try{const pg=new URLSearchParams(location.search).get('page');if(['terms','privacy','refund'].includes(pg))show(pg)}catch(e){}})();
+</script></body></html>
