@@ -688,7 +688,7 @@ function applyS(){
  document.querySelectorAll('.lg-phone').forEach(e=>e.textContent=S.phone||'');
  document.querySelectorAll('.lg-wa').forEach(e=>e.textContent=wl)}
 applyS();db.collection('settings').doc('site').get().then(d=>{if(d.exists){S=mergeS(d.data());applyS()}}).catch(()=>{});
-function pick(id){resetOrder();cat=C(id);item=null;$('bn').textContent=cat.name;$('bp').textContent='Choose your preferred data size.';
+function pick(id){resetOrder();cat=C(id);item=null;gaEvent('select_item',{item_list_name:cat.name});$('bn').textContent=cat.name;$('bp').textContent='Choose your preferred data size.';
  const image=$('buyImg'),initial=$('buyInitial');if(cat.img){image.src=cat.img;image.alt=cat.name+' logo';image.hidden=false;initial.hidden=true}else{image.hidden=true;initial.hidden=false;initial.textContent=(cat.name||'S').charAt(0).toUpperCase()}
  $('summaryNetwork').textContent=(cat.name||'S').charAt(0).toUpperCase();$('summaryName').textContent='Choose a data size';$('summaryPrice').textContent='GH₵0.00';$('summarySubtotal').textContent='GH₵0.00';$('summaryTotal').textContent='GH₵0.00';
  const prices=(cat.items||[]).map(x=>+x.price).filter(p=>p>0);$('priceRange').textContent=prices.length?'GH₵'+Math.min(...prices).toFixed(2)+' – GH₵'+Math.max(...prices).toFixed(2):'';
@@ -749,6 +749,9 @@ const DONE={
  failed:{t:'Delivery failed',s:'We could not deliver this bundle. Please contact support with your tracking ID.',pill:'Failed',cls:'fa',badge:'✕',bc:'is-fail'},
  error:{t:'Payment not completed',s:'Your order was not completed.',pill:'Not completed',cls:'fa',badge:'✕',bc:'is-fail'}
 };
+const gaEvent=(n,p)=>{try{window.gtag&&window.gtag('event',n,p||{})}catch(e){}};
+function initGA(){const id=typeof GA_MEASUREMENT_ID!=='undefined'?GA_MEASUREMENT_ID:'';if(!/^G-[A-Z0-9]+$/i.test(id))return;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag('js',new Date());window.gtag('config',id);const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(s)}
+window.addEventListener('load',()=>setTimeout(initGA,2000));
 let psP=null;
 function loadPaystack(){if(window.PaystackPop)return Promise.resolve();return psP||(psP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://js.paystack.co/v1/inline.js';s.onload=res;s.onerror=()=>{psP=null;rej(new Error('Could not load the payment window. Check your connection.'))};document.head.appendChild(s)}))}
 window.addEventListener('load',()=>setTimeout(()=>loadPaystack().catch(()=>{}),3500));
@@ -760,7 +763,7 @@ function setDoneStatus(st){const d={...(DONE[st]||DONE.pending),...((cat&&cat.sv
  $('doneBadge').textContent=d.badge;$('doneBadge').className='done-badge '+d.bc}
 function showDoneAlert(msg){$('doneAlert').textContent=msg;$('doneAlert').classList.remove('hide')}
 // Confirmation page: shown right after you tap buy, with your tracking ID and live delivery status
-function showConfirmation(id,method){
+function showConfirmation(id,method){gaEvent('order_placed',{transaction_id:id,payment_method:method,product:cat&&cat.name});
  if(doneUnsub){doneUnsub();doneUnsub=null}
  doneFailed=false;
  try{localStorage.ids=JSON.stringify([id,...rec().filter(x=>x!==id)].slice(0,10))}catch(e){}

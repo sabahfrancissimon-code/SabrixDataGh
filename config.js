@@ -227,6 +227,9 @@ const DEFAULTS={
  ]
 };
 
+// Google Analytics 4: paste your Measurement ID here (looks like G-ABC123XYZ). Leave empty to turn tracking off.
+const GA_MEASUREMENT_ID="G-XE0KCL70TH";
+
 // ---- Cloudflare Worker backend (free) ----
 const WORKER_URL="https://sabrix-api.tidev66.workers.dev"; // paste your Worker URL, no slash at end
 const callApi=name=>async data=>{const u=firebase.auth().currentUser,t=u?await u.getIdToken():"";
