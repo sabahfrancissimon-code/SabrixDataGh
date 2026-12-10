@@ -204,7 +204,7 @@ td select{min-width:120px;padding:7px 10px;font-size:.82rem}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="../config.js"></script>
+<script src="../config.js?v=20261210b"></script>
 <script>
 firebase.initializeApp(FIREBASE_CONFIG);
 const auth=firebase.auth(),db=firebase.firestore();
@@ -336,7 +336,7 @@ auth.onAuthStateChanged(async u=>{
  if(!a||!a.exists){$('msg').innerHTML='This account does not have admin access.<br><span style="opacity:.7">Account ID: '+esc(u.uid)+'</span>';auth.signOut();return}
  const d=await db.doc('settings/site').get();
  if(d.exists){S={...DEFAULTS,...d.data()};if(!Array.isArray(d.data().categories)||d.data().categories.length===0)S.categories=DEFAULTS.categories}else{S=JSON.parse(JSON.stringify(DEFAULTS));await db.doc('settings/site').set(S)}
- S.socials=S.socials||[];S.services=S.services||JSON.parse(JSON.stringify(DEFAULTS.services));
+ S.socials=S.socials||[];S.services=mergeServices(S.services);
  $('who').textContent=u.email||'';
  $('sideName').textContent=(S.name||'Sabrix')+' Admin';
  
@@ -515,10 +515,12 @@ function prod(){return S.categories.map((c,i)=>`<div class="card"><div class="r"
 
 /* ---------- services (vouchers, Netflix, virtual numbers) ---------- */
 function svcv(){return`<p class="note">Turn a service ON only when you are ready to sell it. While it is OFF, customers who tap it see a "not available" page. Orders for these products arrive under <b>Orders</b> as <b>Processing</b>; deliver by WhatsApp/SMS, then set the status to <b>Delivered</b>.</p>`+S.services.map((s,i)=>`<div class="card"><div class="card-head"><h3>${esc(s.icon||'')} ${esc(s.name)}</h3><button type="button" class="${s.available?'d':''}" onclick="togSvc(${i})">${s.available?'● Available — tap to take offline':'Approve — make available'}</button></div>
+<div class="r">${s.img?`<img class="im" src="${esc(s.img)}" alt="">`:'<div class="im"></div>'}<div style="flex:1"><label style="margin-top:0">Service image (shows like MTN / Telecel) — saves automatically</label><input type="file" accept="image/*" onchange="upS(this,'services.${i}.img')"></div>${s.img?`<button class="g sm" type="button" onclick="set('services.${i}.img','');render()">Remove</button>`:''}</div>
 <div class="cols2">${f('Name',`services.${i}.name`)}${f('Icon (emoji)',`services.${i}.icon`)}</div>${f('Short description',`services.${i}.tagline`)}${f('Message shown while NOT available (optional)',`services.${i}.note`)}
-<label>Options (name · price GH₵)</label>${(s.items||[]).map((x,j)=>`<div class="r"><input value="${esc(x.label)}" oninput="set('services.${i}.items.${j}.label',this.value)"><input type="number" step="any" style="width:110px" value="${x.price}" oninput="set('services.${i}.items.${j}.price',this.value,1)"><button class="d sm" type="button" onclick="S.services[${i}].items.splice(${j},1);render()">✕</button></div>`).join('')}
+<label>Options (name · price GH₵ · On/Off — Off shows "Not available yet")</label>${s.id==='waec'?`<p class="sub">The 3rd box is the word KinFlexy uses in the voucher name (BECE or WASSCE). When filled, the voucher is bought and delivered automatically. Empty means you deliver by hand.</p>`:''}${(s.items||[]).map((x,j)=>`<div class="r"><input value="${esc(x.label)}" oninput="set('services.${i}.items.${j}.label',this.value)"><input type="number" step="any" style="width:110px" value="${x.price}" oninput="set('services.${i}.items.${j}.price',this.value,1)">${s.id==='waec'?`<input placeholder="KinFlexy name" title="Word in the KinFlexy voucher name, e.g. BECE. Empty = you deliver by hand." style="width:110px" value="${esc(x.kfMatch||'')}" oninput="set('services.${i}.items.${j}.kfMatch',this.value)">`:''}<button class="${x.off?'d':'g'} sm" type="button" onclick="togItem(${i},${j})">${x.off?'Off':'On'}</button><button class="d sm" type="button" onclick="S.services[${i}].items.splice(${j},1);render()">✕</button></div>`).join('')}
 <div class="row-actions" style="margin-top:8px"><button class="g sm" type="button" onclick="S.services[${i}].items.push({label:'New option',price:0});render()">+ Add option</button><button class="d sm" type="button" onclick="if(confirm('Delete this service?')){S.services.splice(${i},1);save();render()}">Delete</button></div></div>`).join('')+`<button type="button" onclick="S.services.push({id:'s'+Date.now().toString(36),name:'New Service',tagline:'',icon:'✨',colors:['#0fa968','#06784a'],available:false,note:'',items:[{label:'Option',price:0}]});render()">${ic('plus')}Add new service</button>`}
-async function togSvc(i){const s=S.services[i];if(!s.available&&!(s.items||[]).some(x=>+x.price>0)){toast('Set a price above 0 on at least one option first',1);return}s.available=!s.available;await save();render()}
+async function togItem(i,j){const x=S.services[i].items[j];x.off=!x.off;await save();render()}
+async function togSvc(i){const s=S.services[i];if(!s.available&&!(s.items||[]).some(x=>+x.price>0&&x.off!==true)){toast('Set a price above 0 on at least one option first',1);return}s.available=!s.available;await save();render()}
 function settingsv(){return`<div class="grid2e"><div class="card"><h3>SMS to customers (Arkesel)</h3><p class="sub">Messages sent when someone buys a bundle</p>${f('Website address (put in the SMS, e.g. https://yoursite.com)','siteUrl')}${f('SMS sender name (must be approved by Arkesel)','smsSender')}
 <label class="chk"><input type="checkbox" ${S.smsOrder!==false?'checked':''} onchange="set('smsOrder',this.checked)"> SMS the buyer when an order is received</label>
 <label class="chk"><input type="checkbox" ${S.smsBuyer!==false?'checked':''} onchange="set('smsBuyer',this.checked)"> SMS the buyer when the data is delivered</label>
@@ -527,6 +529,7 @@ function settingsv(){return`<div class="grid2e"><div class="card"><h3>SMS to cus
 <div><div class="card"><h3>Payment</h3>${f('Paystack fee added to the customer price (%). Use 0 to cover it yourself','fee','number')}</div>
 <div class="card"><h3>Withdrawals</h3><p class="s">Customers can withdraw to a verified Mobile Money number, minimum GH₵5. The withdrawal fee is the <b>WITHDRAW_FEE</b> variable in Cloudflare (Paystack charges about GH₵1 per transfer).</p></div>
 <div class="card"><h3>Use this admin like an app</h3><p class="s">On your phone, open this page in your browser, then choose <b>Add to Home screen</b>. It opens full screen with your icon.</p></div></div></div>`}
+function upS(el,p){const fl=el.files[0];if(!fl)return;const im=new Image();im.onload=async()=>{const m=420,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/webp',.88);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');set(p,u);await save();render()};im.onerror=()=>toast('Could not read that image',1);im.src=URL.createObjectURL(fl)}
 function up(el,p){const fl=el.files[0];if(!fl)return;const im=new Image();im.onload=()=>{const m=300,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);set(p,c.toDataURL('image/png'));render()};im.src=URL.createObjectURL(fl)}
 async function save(){try{await db.doc('settings/site').set(S);$('sideName').textContent=(S.name||'Sabrix')+' Admin';toast('Saved ✅ Your website is updated.')}catch(e){toast('Error: '+e.message+' (images may be too large; use smaller ones)',1)}}
 </script></body></html>
