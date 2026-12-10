@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sabrix Data Hub</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -359,6 +360,21 @@ select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(15,169,
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
+
+/* ===== ANIMATED LOGO + HOVERS ===== */
+@keyframes brandFlow{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+.logo span{background:linear-gradient(110deg,#7c3aed,#ec4899,#f59e0b,#7c3aed);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brandFlow 7s linear infinite;position:relative;filter:drop-shadow(0 3px 10px rgba(236,72,153,.28))}
+.logo span::after{content:"";position:absolute;left:0;bottom:-3px;height:3px;width:0;border-radius:3px;background:linear-gradient(90deg,#7c3aed,#ec4899,#f59e0b);transition:width .35s ease}
+.logo img{transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s}
+.logo:hover img,.logo-home:hover img{transform:rotate(-10deg) scale(1.14);box-shadow:0 8px 20px -6px rgba(236,72,153,.55)}
+.logo:hover span,.logo-home:hover span{animation-duration:1.6s}
+.logo:hover span::after,.logo-home:hover span::after{width:100%}
+.ic{transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+button:hover .ic,a:hover .ic,.nav-item:hover .ic{transform:translateY(-3px) rotate(-8deg) scale(1.18)}
+button:active .ic,a:active .ic{transform:scale(.92)}
+.soc a{transition:transform .25s cubic-bezier(.34,1.56,.64,1),color .2s}
+.soc a:hover{transform:translateY(-3px) scale(1.06);color:#ec4899}
+.net,.svc{will-change:transform}
 /* ===== SERVICES + HOME POLISH ===== */
 .vbox{margin:16px auto 4px;padding:16px;border-radius:18px;background:linear-gradient(135deg,var(--soft),var(--soft2));border:1px dashed var(--pri);text-align:left;display:grid;gap:8px}
 .vbox code{font-size:1.1rem;font-weight:800;letter-spacing:.06em;user-select:all;margin-left:6px}
@@ -626,8 +642,6 @@ select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(15,169,
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
-<script src="https://js.paystack.co/v1/inline.js"></script>
 <script src="config.js?v=20261210b"></script>
 <script>
 firebase.initializeApp(FIREBASE_CONFIG);
@@ -639,7 +653,7 @@ const mergeS=d=>({...DEFAULTS,...d,services:typeof mergeServices==='function'?me
 const ico=s=>s.img?`<img src="${esc(s.img)}" alt="">`:esc(s.icon||'✨'),hi=s=>s.img?' has-img':'';
 const okItem=x=>+x.price>0&&x.off!==true;
 const svcCat=id=>{const s=(S.services||[]).find(x=>x.id===id);return s?{id:s.id,name:s.name,code:'',img:s.img||'',svc:true,items:(s.items||[]).filter(x=>x.label)}:null};
-function renderSvcs(){const l=(S.services||[]).filter(s=>s.enabled!==false);$('svcHead').classList.toggle('hide',!l.length);$('svcs').innerHTML=l.map(s=>{const a=s.available===true;return`<div class="net ${a?'':'off'}" onclick="openSvc('${esc(s.id)}')"><div class="net-media">${s.img?`<img src="${esc(s.img)}" alt="${esc(s.name)}">`:`<div class="ph" style="font-size:3.6rem">${esc(s.icon||'✨')}</div>`}</div><span>${esc(s.name)}</span>${a?'<em class="ribbon">NEW</em>':''}<small class="net-caption" style="${a?'':'color:#a8620a'}">${a?'Tap to order':'Not available yet'}</small></div>`}).join('')}
+function renderSvcs(){const l=(S.services||[]).filter(s=>s.enabled!==false);$('svcHead').classList.toggle('hide',!l.length);$('svcs').innerHTML=l.map(s=>{const a=s.available===true;return`<div class="net ${a?'':'off'}" onclick="openSvc('${esc(s.id)}')"><div class="net-media">${s.img?`<img src="${esc(s.img)}" alt="${esc(s.name)}" loading="lazy" decoding="async">`:`<div class="ph" style="font-size:3.6rem">${esc(s.icon||'✨')}</div>`}</div><span>${esc(s.name)}</span>${a?'<em class="ribbon">NEW</em>':''}<small class="net-caption" style="${a?'':'color:#a8620a'}">${a?'Tap to order':'Not available yet'}</small></div>`}).join('')}
 function openSvc(id){const s=(S.services||[]).find(x=>x.id===id);if(!s)return;const c=svcCat(id);
  if(s.available===true&&c&&c.items.some(okItem))return pick(id);
  const g=s.colors||['#0fa968','#06784a'];
@@ -660,9 +674,9 @@ $('menuToggle').onclick=()=>{const open=$('headerMenu').classList.toggle('menu-o
 const FEE=()=>(S.fee||0)/100,C=id=>S.categories.find(c=>c.id===id)||svcCat(id)||{name:id};
 function applyS(){
  document.title=S.name+' – Affordable Data Bundles';
- const lg=`<img src="${esc(S.logo||'icon.png?v=2')}" alt="" onerror="this.style.display='none'">`+`<span>${esc(S.name)}</span>`;$('lg').innerHTML=lg;$('flg').innerHTML=lg;
+ const lg=`<img src="${esc(S.logo||'img/logo-96.png')}" alt="" onerror="this.style.display='none'">`+`<span>${esc(S.name)}</span>`;$('lg').innerHTML=lg;$('flg').innerHTML=lg;
  $('hT').textContent=S.heroTitle;$('hS').textContent=S.heroSub;$('fab').textContent=S.about;$('fn').textContent=S.name;
- $('nets').innerHTML=S.categories.filter(c=>c.enabled!==false).map(c=>`<div class="net" onclick="pick('${esc(c.id)}')"><div class="net-media">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)} logo">`:`<div class="ph">${esc(c.name[0])}</div>`}</div><span>${esc(c.name)}</span><small class="net-caption">Choose network</small></div>`).join('');
+ $('nets').innerHTML=S.categories.filter(c=>c.enabled!==false).map(c=>`<div class="net" onclick="pick('${esc(c.id)}')"><div class="net-media">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)} logo" loading="lazy" decoding="async">`:`<div class="ph">${esc(c.name[0])}</div>`}</div><span>${esc(c.name)}</span><small class="net-caption">Choose network</small></div>`).join('');
  renderSvcs();
  $('soc').innerHTML=(S.socials||[]).map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`).join('');
  const wa=`https://wa.me/${S.whatsapp}?text=Hello%20admin,%20I%20need%20help%20with%20my%20order`;$('wa').href=wa;$('fwa').href=wa;
@@ -701,7 +715,7 @@ $('payBtn').onclick=async()=>{
  if(payBusy)return;setPayBusy(true);
  try{
   const id=await newOrder('paystack');if(!id)return;
-  let paid=false;
+  let paid=false;await loadPaystack();
   PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user?user.email:($('em').value||$('ben').value+'@subrexdatahub.com'),amount:Math.round(total()*100),currency:'GHS',ref:id,channels:['mobile_money'],metadata:{orderId:id},
    callback:r=>{paid=true;addPending('o',id);resetOrder();showConfirmation(id,'paystack');
     callPublic('verifyAndDeliver',{reference:r.reference,orderId:id}).then(()=>removePending('o',id)).catch(e=>showDoneAlert('We received your payment but could not confirm it just yet ('+e.message+'). Keep your tracking ID. Your order will complete automatically as soon as your internet connection is back.'))},
@@ -735,6 +749,9 @@ const DONE={
  failed:{t:'Delivery failed',s:'We could not deliver this bundle. Please contact support with your tracking ID.',pill:'Failed',cls:'fa',badge:'✕',bc:'is-fail'},
  error:{t:'Payment not completed',s:'Your order was not completed.',pill:'Not completed',cls:'fa',badge:'✕',bc:'is-fail'}
 };
+let psP=null;
+function loadPaystack(){if(window.PaystackPop)return Promise.resolve();return psP||(psP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://js.paystack.co/v1/inline.js';s.onload=res;s.onerror=()=>{psP=null;rej(new Error('Could not load the payment window. Check your connection.'))};document.head.appendChild(s)}))}
+window.addEventListener('load',()=>setTimeout(()=>loadPaystack().catch(()=>{}),3500));
 let vnTimer=null;
 function showNumber(dd,id){$('nBox').classList.toggle('hide',!dd.vnPhone);if(!dd.vnPhone){clearInterval(vnTimer);return}$('nPhone').textContent=dd.vnPhone;$('nCode').textContent=dd.vnCode||'waiting…';clearInterval(vnTimer);if(dd.status==='processing'&&!dd.vnCode)vnTimer=setInterval(()=>callPublic('vnCheck',{orderId:id}).catch(()=>{}),5000)}
 function setDoneStatus(st){const d={...(DONE[st]||DONE.pending),...((cat&&cat.svc&&SVC_DONE[st])||{})};
@@ -925,8 +942,9 @@ async function recoverPending(){
  }finally{recovering=false}
 }
 window.addEventListener('online',()=>setTimeout(recoverPending,500));
-$('topBtn').onclick=()=>{const a=+$('top').value;if(!user||a<1)return toast('Enter an amount');
+$('topBtn').onclick=async()=>{const a=+$('top').value;if(!user||a<1)return toast('Enter an amount');
  const btn=$('topBtn');btn.disabled=true;setTimeout(()=>{btn.disabled=false},2500);
+ try{await loadPaystack()}catch(e){return toast(e.message)}
  PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user.email,amount:Math.round(a*100),currency:'GHS',ref:'TOP'+Date.now(),channels:['mobile_money'],metadata:{uid:user.uid,type:'topup'},
   callback:r=>{addPending('t',r.reference);creditTopup(r.reference)},onClose(){}}).openIframe()};
 
