@@ -358,6 +358,42 @@ select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(15,169,
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* ===== SERVICES + HOME POLISH ===== */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.store-hero{box-shadow:0 24px 60px rgba(6,120,74,.28)}
+.store-hero .hero-phone{animation:floaty 5s ease-in-out infinite}
+.home-section-head{display:flex;flex-direction:column;margin-top:34px}
+.home-section-head h2::after{content:"";display:block;width:44px;height:4px;border-radius:4px;margin-top:8px;background:var(--grad)}
+.svc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:760px){.svc-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
+.svc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:18px 16px 16px;min-height:178px;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:22px;box-shadow:var(--sh-sm);overflow:hidden;animation:fadeUp .5s both;transition:transform .22s,box-shadow .22s,border-color .22s}
+.svc::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+.svc:hover{transform:translateY(-4px);box-shadow:var(--sh-lg);border-color:var(--g1)}
+.svc-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:1.65rem;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 10px 22px -8px var(--g2)}
+.svc b{font-size:1.02rem;letter-spacing:-.02em;margin-top:6px}
+.svc small{color:var(--mut);font-size:.8rem;line-height:1.35}
+.svc-tag{margin-top:auto;font-size:.72rem;font-weight:800;letter-spacing:.03em;padding:5px 10px;border-radius:99px}
+.svc-tag.live{background:var(--soft2);color:var(--pri-d)}
+.svc-tag.soon{background:#fff3df;color:#a8620a}
+[data-theme=dark] .svc-tag.soon{background:#33260f;color:#ffc46b}
+.svc.off .svc-ic{filter:saturate(.55)}
+.how{display:grid;gap:12px;margin-top:6px}
+@media(min-width:700px){.how{grid-template-columns:repeat(3,1fr)}}
+.how-step{display:flex;gap:14px;align-items:center;padding:16px;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh-sm)}
+.how-step i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-style:normal;font-weight:800;color:#fff;background:var(--grad)}
+.how-step b{display:block;font-size:.95rem}.how-step span{font-size:.8rem;color:var(--mut)}
+.trust{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:28px 0 8px}
+.trust span{padding:9px 16px;border-radius:99px;background:var(--soft);border:1px solid var(--bd);font-size:.82rem;font-weight:700;color:var(--pri-d)}
+.svc-page{max-width:520px;margin:0 auto;text-align:center;padding:34px 22px}
+.svc-page .svc-ic{width:84px;height:84px;font-size:2.6rem;border-radius:26px;margin:0 auto 18px;animation:floaty 4s ease-in-out infinite}
+.svc-page h1{font-size:1.5rem;letter-spacing:-.03em}
+.svc-page .svc-tag{display:inline-block;margin:14px 0}
+.svc-page p{color:var(--mut);margin:6px 0 18px}
+.svc-page .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="icon.png?v=2">
@@ -383,7 +419,7 @@ select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(15,169,
 <main>
 <section id="v-home" class="app-home">
 <div hidden><span id="hT"></span><span id="hS"></span><span id="homeGreeting"></span><span id="homeSub"></span><span id="homeBal"></span><div id="homeRecent"></div></div>
-<div class="store-hero"><div class="hero-copy"><span class="store-kicker">SABRIX DATA HUB</span><h1>Stay connected.<br><em>Spend less.</em></h1><p>Get affordable data bundles across Ghana's networks. Choose your network, select a bundle and enjoy a simple, secure checkout.</p><div class="store-hero-points"><span>✓ Fast ordering</span><span>✓ Secure payments</span><span>✓ Easy tracking</span></div></div><div class="store-hero-art" aria-hidden="true"><div class="hero-orbit"></div><div class="hero-phone"><div class="hero-phone-speaker"></div><div class="hero-phone-screen"><small>DATA BUNDLE</small><strong>5<span>GB</span></strong><i></i><b>Stay connected</b></div></div><span class="hero-float hero-float-one">4G</span><span class="hero-float hero-float-two">✦</span></div></div>
+<div class="store-hero"><div class="hero-copy"><span class="store-kicker">SABRIX DATA HUB</span><h1>Stay connected.<br><em>Spend less.</em></h1><p>Cheap data bundles, result-checker vouchers, Netflix and virtual numbers, all in one trusted place. Simple, secure checkout.</p><div class="store-hero-points"><span>✓ Fast ordering</span><span>✓ Secure payments</span><span>✓ Easy tracking</span></div></div><div class="store-hero-art" aria-hidden="true"><div class="hero-orbit"></div><div class="hero-phone"><div class="hero-phone-speaker"></div><div class="hero-phone-screen"><small>DATA BUNDLE</small><strong>5<span>GB</span></strong><i></i><b>Stay connected</b></div></div><span class="hero-float hero-float-one">4G</span><span class="hero-float hero-float-two">✦</span></div></div>
 <div class="home-account-shortcuts" aria-label="Account shortcuts">
 <button class="home-shortcut" onclick="show(user?'wallet':'auth')"><span class="shortcut-icon wallet-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.2"/></svg></span><span><b>My Wallet</b><small>Balance & top up</small></span><i>›</i></button>
 <button class="home-shortcut" onclick="show(user?'transactions':'auth')"><span class="shortcut-icon transaction-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h14"/><path d="m15 5 3 3-3 3"/><path d="M20 16H6"/><path d="m9 13-3 3 3 3"/></svg></span><span><b>Transactions</b><small>Payment history</small></span><i>›</i></button>
@@ -392,7 +428,14 @@ select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(15,169,
 </div>
 <div class="home-section-head"><h2>Choose your network</h2><p>Select a network to view available bundles</p></div>
 <div class="grid" id="nets"></div>
+<div class="home-section-head" id="svcHead"><h2>More from Sabrix</h2><p>Vouchers, streaming &amp; virtual numbers</p></div>
+<div class="svc-grid" id="svcs"></div>
+<div class="home-section-head"><h2>How it works</h2><p>Three easy steps</p></div>
+<div class="how"><div class="how-step"><i>1</i><div><b>Pick a product</b><span>Data, voucher, Netflix or number</span></div></div><div class="how-step"><i>2</i><div><b>Pay securely</b><span>Mobile Money or Sabrix Wallet</span></div></div><div class="how-step"><i>3</i><div><b>Get it fast</b><span>Track your order any time</span></div></div></div>
+<div class="trust"><span>✓ Secure payments</span><span>✓ Fast delivery</span><span>✓ Real human support</span></div>
 </section>
+<section id="v-service" class="hide"><button class="back-link" onclick="show('home')">← Home</button>
+<div class="card svc-page" id="svcPage"></div></section>
 <section id="v-buy" class="hide buy-page">
 <button class="back-link" onclick="show('home')">← Back to networks</button>
 <div class="product-page card">
@@ -578,22 +621,33 @@ const auth=firebase.auth(),db=firebase.firestore(),fn={httpsCallable:callApi};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S=DEFAULTS,cat,item,user,unsubs=[];
+const mergeS=d=>{const m={...DEFAULTS,...d},sv=Array.isArray(d.services)?d.services:[];m.services=[...sv,...(DEFAULTS.services||[]).filter(x=>!sv.some(y=>y.id===x.id))];return m};
+const svcCat=id=>{const s=(S.services||[]).find(x=>x.id===id);return s?{id:s.id,name:s.name,code:'',img:'',svc:true,items:(s.items||[]).filter(x=>+x.price>0)}:null};
+function renderSvcs(){const l=(S.services||[]).filter(s=>s.enabled!==false);$('svcHead').classList.toggle('hide',!l.length);$('svcs').innerHTML=l.map((s,i)=>{const a=s.available===true,c=s.colors||['#0fa968','#06784a'];return`<button type="button" class="svc ${a?'':'off'}" style="--g1:${esc(c[0])};--g2:${esc(c[1])};animation-delay:${i*70}ms" onclick="openSvc('${esc(s.id)}')"><span class="svc-ic">${esc(s.icon||'✨')}</span><b>${esc(s.name)}</b><small>${esc(s.tagline||'')}</small><span class="svc-tag ${a?'live':'soon'}">${a?'● Available':'Not available yet'}</span></button>`}).join('')}
+function openSvc(id){const s=(S.services||[]).find(x=>x.id===id);if(!s)return;const c=svcCat(id);
+ if(s.available===true&&c&&c.items.length)return pick(id);
+ const g=s.colors||['#0fa968','#06784a'];
+ $('svcPage').innerHTML=`<div class="svc-ic" style="--g1:${esc(g[0])};--g2:${esc(g[1])}">${esc(s.icon||'✨')}</div><h1>${esc(s.name)}</h1><span class="svc-tag soon">Not available right now</span><p>${esc(s.note||'This product is not available at the moment. Please wait, we will make it available very soon.')}</p><div class="row"><a class="ghost" style="padding:12px 20px;border-radius:14px;border:1px solid var(--bd)" href="https://wa.me/${esc(String(S.whatsapp||'').replace(/\D/g,''))}?text=${encodeURIComponent('Hello, please notify me when '+s.name+' is available')}" target="_blank" rel="noopener">💬 Notify me on WhatsApp</a><button type="button" onclick="show('home')">Back to home</button></div>`;show('service')}
+function buyText(){const v=cat&&cat.svc,q=x=>document.querySelector('#v-buy '+x);q('.eyebrow').textContent=v?'SELECTED SERVICE':'SELECTED NETWORK';q('.buy-options h2').textContent=v?'Choose an option':'Data size';q('.product-phone label').textContent=v?'Your WhatsApp / phone number *':'Beneficiary phone number *';q('.product-phone .field-hint').textContent=v?'We will deliver your order to this number.':'Enter the number that should receive the data bundle.';q('.back-link').textContent=v?'← Back':'← Back to networks'}
+const SVC_DONE={processing:{s:'Your order is being prepared. We will send it to your number shortly.',pill:'Preparing your order…'},delivered:{t:'Order delivered',s:'Your order has been delivered. Check your phone or WhatsApp.',pill:'Delivered ✅'}};
+
 let toastTimer;
 let wdRows=[],rerenderActivity=null,wdId=null,wdIdAmt=0,wdBusy=false,wdAccount=null,wdCanVerify=true,wdEmailHint='',wdSetupMode=false,wdResendAt=0,wdPoll=0,wdInfo={min:5,fee:0};
 let doneUnsub=null,doneFailed=false,orderRef=null,orderSig='',orderCreated=false,payBusy=false;
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',4500)};
 const rec=()=>{try{return JSON.parse(localStorage.ids||'[]')}catch(e){return[]}};
 const recent=()=>{$('recent').innerHTML=rec().length?'<p class="s">Your recent orders</p>'+rec().map(i=>`<button class="ghost" style="margin:0 6px 6px 0" onclick="$('tid').value='${i}';track()">${i.slice(0,6)}…</button>`).join(''):''};
-const show=v=>{if(v!=='done'&&doneUnsub){doneUnsub();doneUnsub=null}if((v==='account'||v==='wallet'||v==='transactions'||v==='orders')&&!user)v='auth';['home','buy','checkout','done','track','auth','account','wallet','transactions','orders','terms','privacy','refund'].forEach(x=>{const e=$('v-'+x);if(e)e.classList.toggle('hide',x!==v)});document.querySelectorAll('.bottom-item').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(v==='wallet'||v==='orders'&&b.dataset.view==='account')));if(v==='track')recent();if(v==='wallet'||v==='transactions'){wdPoll=0;setTimeout(loadWithdrawals,0)}if(v==='account'&&user){$('accountEmail').textContent=user.email||'Your Sabrix account';$('profileName').textContent=(user.displayName||'My Profile')}scrollTo(0,0)};
+const show=v=>{if(v!=='done'&&doneUnsub){doneUnsub();doneUnsub=null}if((v==='account'||v==='wallet'||v==='transactions'||v==='orders')&&!user)v='auth';['home','service','buy','checkout','done','track','auth','account','wallet','transactions','orders','terms','privacy','refund'].forEach(x=>{const e=$('v-'+x);if(e)e.classList.toggle('hide',x!==v)});document.querySelectorAll('.bottom-item').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(v==='wallet'||v==='orders'&&b.dataset.view==='account')));if(v==='track')recent();if(v==='wallet'||v==='transactions'){wdPoll=0;setTimeout(loadWithdrawals,0)}if(v==='account'&&user){$('accountEmail').textContent=user.email||'Your Sabrix account';$('profileName').textContent=(user.displayName||'My Profile')}scrollTo(0,0)};
 const setT=t=>{document.documentElement.dataset.theme=t;localStorage.theme=t;const dark=t==='dark';$('th').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');$('th').setAttribute('title',dark?'Switch to light mode':'Switch to dark mode');$('th').setAttribute('aria-pressed',String(dark));};
 setT(localStorage.theme||'light');$('th').onclick=()=>setT(document.documentElement.dataset.theme==='dark'?'light':'dark');
 $('menuToggle').onclick=()=>{const open=$('headerMenu').classList.toggle('menu-open');$('menuToggle').setAttribute('aria-expanded',String(open));$('menuToggle').setAttribute('aria-label',open?'Close menu':'Open menu')};function closeMenu(){$('headerMenu').classList.remove('menu-open');$('menuToggle').setAttribute('aria-expanded','false');$('menuToggle').setAttribute('aria-label','Open menu')}function menuGo(view){if((view==='transactions'||view==='account')&&!user)view='auth';show(view);closeMenu()}document.addEventListener('click',e=>{if(!$('headerMenu').contains(e.target)&&!$('menuToggle').contains(e.target))closeMenu()});
-const FEE=()=>(S.fee||0)/100,C=id=>S.categories.find(c=>c.id===id)||{name:id};
+const FEE=()=>(S.fee||0)/100,C=id=>S.categories.find(c=>c.id===id)||svcCat(id)||{name:id};
 function applyS(){
  document.title=S.name+' – Affordable Data Bundles';
  const lg=`<img src="${esc(S.logo||'icon.png?v=2')}" alt="" onerror="this.style.display='none'">`+`<span>${esc(S.name)}</span>`;$('lg').innerHTML=lg;$('flg').innerHTML=lg;
  $('hT').textContent=S.heroTitle;$('hS').textContent=S.heroSub;$('fab').textContent=S.about;$('fn').textContent=S.name;
  $('nets').innerHTML=S.categories.filter(c=>c.enabled!==false).map(c=>`<div class="net" onclick="pick('${esc(c.id)}')"><div class="net-media">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)} logo">`:`<div class="ph">${esc(c.name[0])}</div>`}</div><span>${esc(c.name)}</span><small class="net-caption">Choose network</small></div>`).join('');
+ renderSvcs();
  $('soc').innerHTML=(S.socials||[]).map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`).join('');
  const wa=`https://wa.me/${S.whatsapp}?text=Hello%20admin,%20I%20need%20help%20with%20my%20order`;$('wa').href=wa;$('fwa').href=wa;
  $('fmail').textContent='✉️ '+S.email;$('fmail').href='mailto:'+S.email;$('fph').textContent='📞 '+S.phone;$('fph').href='tel:'+S.phone;
@@ -603,13 +657,13 @@ function applyS(){
  document.querySelectorAll('.lg-email').forEach(e=>e.textContent=S.email||'');
  document.querySelectorAll('.lg-phone').forEach(e=>e.textContent=S.phone||'');
  document.querySelectorAll('.lg-wa').forEach(e=>e.textContent=wl)}
-applyS();db.collection('settings').doc('site').get().then(d=>{if(d.exists){S={...DEFAULTS,...d.data()};applyS()}}).catch(()=>{});
+applyS();db.collection('settings').doc('site').get().then(d=>{if(d.exists){S=mergeS(d.data());applyS()}}).catch(()=>{});
 function pick(id){resetOrder();cat=C(id);item=null;$('bn').textContent=cat.name;$('bp').textContent='Choose your preferred data size.';
  const image=$('buyImg'),initial=$('buyInitial');if(cat.img){image.src=cat.img;image.alt=cat.name+' logo';image.hidden=false;initial.hidden=true}else{image.hidden=true;initial.hidden=false;initial.textContent=(cat.name||'S').charAt(0).toUpperCase()}
  $('summaryNetwork').textContent=(cat.name||'S').charAt(0).toUpperCase();$('summaryName').textContent='Choose a data size';$('summaryPrice').textContent='GH₵0.00';$('summarySubtotal').textContent='GH₵0.00';$('summaryTotal').textContent='GH₵0.00';
  const prices=(cat.items||[]).map(x=>+x.price).filter(Number.isFinite);$('priceRange').textContent=prices.length?'GH₵'+Math.min(...prices).toFixed(2)+' – GH₵'+Math.max(...prices).toFixed(2):'';
  $('sizes').innerHTML=(cat.items||[]).map((x,i)=>`<div class="sz" onclick="sel(this,${i})">${esc(x.label)}<small>GH₵${(+x.price).toFixed(2)}</small></div>`).join('');
- $('continueBtn').disabled=true;$('payBtn').disabled=true;show('buy');refreshSummary()}
+ $('continueBtn').disabled=true;$('payBtn').disabled=true;show('buy');refreshSummary();buyText()}
 const total=()=>+(item.price*(1+FEE())).toFixed(2),okPhone=p=>/^0\d{9}$/.test(p);
 function sel(el,i){resetOrder();item=cat.items[i];document.querySelectorAll('.sz').forEach(s=>s.classList.remove('on'));el.classList.add('on');
  $('continueBtn').disabled=false;$('bp').textContent=cat.name+' · '+item.label;refreshSummary()}
@@ -623,7 +677,7 @@ async function newOrder(method){const b=$('ben').value.trim(),by=$('byr').value.
  const sig=[cat.id,item.label,b,by,$('em').value,method,user?user.uid:''].join('|');
  if(!orderRef||orderSig!==sig){orderRef=db.collection('orders').doc();orderSig=sig;orderCreated=false}
  if(!orderCreated){
-  await orderRef.set({id:orderRef.id,uid:user?user.uid:null,network:cat.id,netName:cat.name,label:item.label,gb:item.gb||0,price:+item.price,phone:b,buyerPhone:by,email:$('em').value||(b+'@subrexdatahub.com'),method,status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()});
+  await orderRef.set({id:orderRef.id,uid:user?user.uid:null,network:cat.id,netName:cat.name,kind:cat.svc?'service':'data',label:item.label,gb:item.gb||0,price:+item.price,phone:b,buyerPhone:by,email:$('em').value||(b+'@subrexdatahub.com'),method,status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()});
   orderCreated=true;
  }
  return orderRef.id}
@@ -665,7 +719,7 @@ const DONE={
  failed:{t:'Delivery failed',s:'We could not deliver this bundle. Please contact support with your tracking ID.',pill:'Failed',cls:'fa',badge:'✕',bc:'is-fail'},
  error:{t:'Payment not completed',s:'Your order was not completed.',pill:'Not completed',cls:'fa',badge:'✕',bc:'is-fail'}
 };
-function setDoneStatus(st){const d=DONE[st]||DONE.pending;
+function setDoneStatus(st){const d={...(DONE[st]||DONE.pending),...((cat&&cat.svc&&SVC_DONE[st])||{})};
  $('doneTitle').textContent=d.t;$('doneSub').textContent=d.s;
  $('donePill').textContent=d.pill;$('donePill').className='pill '+d.cls;
  $('doneBadge').textContent=d.badge;$('doneBadge').className='done-badge '+d.bc}
