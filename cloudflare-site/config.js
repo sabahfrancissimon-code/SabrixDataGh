@@ -18,6 +18,92 @@ const DEFAULTS={
  "smsBuyer": true,
  "smsBeneficiary": false,
  "footerNote": "Built with ❤️ in Ghana",
+ "services": [
+  {
+   "id": "bece",
+   "name": "BECE Voucher",
+   "tagline": "Result checker card",
+   "icon": "🎓",
+   "colors": [
+    "#0fa968",
+    "#06784a"
+   ],
+   "available": false,
+   "note": "",
+   "items": [
+    {
+     "label": "BECE Result Checker",
+     "price": 0
+    }
+   ]
+  },
+  {
+   "id": "wassce",
+   "name": "WASSCE Voucher",
+   "tagline": "Result checker card",
+   "icon": "📚",
+   "colors": [
+    "#6c5ce7",
+    "#3d2fb8"
+   ],
+   "available": false,
+   "note": "",
+   "items": [
+    {
+     "label": "WASSCE Result Checker",
+     "price": 0
+    }
+   ]
+  },
+  {
+   "id": "netflix",
+   "name": "Netflix",
+   "tagline": "Premium streaming plans",
+   "icon": "🎬",
+   "colors": [
+    "#e50914",
+    "#8f0610"
+   ],
+   "available": false,
+   "note": "",
+   "items": [
+    {
+     "label": "Netflix Profile – 1 Month",
+     "price": 0
+    },
+    {
+     "label": "Netflix Full Account – 1 Month",
+     "price": 0
+    }
+   ]
+  },
+  {
+   "id": "vnumbers",
+   "name": "Virtual Numbers",
+   "tagline": "SMS verification numbers",
+   "icon": "📱",
+   "colors": [
+    "#0ea5e9",
+    "#0b5fa5"
+   ],
+   "available": false,
+   "note": "",
+   "items": [
+    {
+     "label": "WhatsApp verification number",
+     "price": 0
+    },
+    {
+     "label": "Telegram verification number",
+     "price": 0
+    },
+    {
+     "label": "Other app verification number",
+     "price": 0
+    }
+   ]
+  }
+ ],
  "socials": [
   {
    "n": "Facebook",

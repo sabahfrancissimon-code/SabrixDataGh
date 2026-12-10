@@ -213,8 +213,8 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const WORKER='https://sabrix-api.tidev66.workers.dev';
 let S,T='dash',U=[],O=[],W=[],CAMP=[],AUD=null,PB=null,WERR='',MERR='',RANGE=14,OF='all',WF='attn',CMORE=100;
 const LOAD={};
-const TITLES={dash:'Dashboard',ord:'Orders',cust:'Customers',wd:'Withdrawals',msg:'Messages',prod:'Products',brand:'Branding & Footer',set:'Settings'};
-const NAV=[['dash','Dashboard','grid'],['ord','Orders','bag'],['cust','Customers','users'],['wd','Withdrawals','send'],['msg','Messages','chat'],['prod','Products','box'],['brand','Branding & Footer','palette'],['set','Settings','gear']];
+const TITLES={svc:'Services',dash:'Dashboard',ord:'Orders',cust:'Customers',wd:'Withdrawals',msg:'Messages',prod:'Products',brand:'Branding & Footer',set:'Settings'};
+const NAV=[['dash','Dashboard','grid'],['ord','Orders','bag'],['cust','Customers','users'],['wd','Withdrawals','send'],['msg','Messages','chat'],['prod','Products','box'],['svc','Services','bag'],['brand','Branding & Footer','palette'],['set','Settings','gear']];
 const P={
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  bag:'<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/>',
@@ -299,7 +299,7 @@ function hbars(items){
 function buildNav(){$('nav').innerHTML=NAV.map(([k,l,i])=>`<button class="nav" id="nav-${k}" type="button" onclick="go('${k}')">${ic(i)}<span>${l}</span>${k==='wd'?'<em class="badge hide" id="wdBadge"></em>':''}</button>`).join('')}
 function openSide(){$('side').classList.add('open');$('scrim').classList.add('on')}
 function closeSide(){$('side').classList.remove('open');$('scrim').classList.remove('on')}
-function go(t){T=t;NAV.forEach(([k])=>$('nav-'+k).classList.toggle('on',k===t));$('title').textContent=TITLES[t];$('bar').classList.toggle('hide',!['prod','brand','set'].includes(t));closeSide();render();scrollTo(0,0)}
+function go(t){T=t;NAV.forEach(([k])=>$('nav-'+k).classList.toggle('on',k===t));$('title').textContent=TITLES[t];$('bar').classList.toggle('hide',!['prod','brand','set','svc'].includes(t));closeSide();render();scrollTo(0,0)}
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.adminTheme=t}catch(e){}}
 function toggleTheme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
 try{setTheme(localStorage.adminTheme||'light')}catch(e){setTheme('light')}
@@ -315,7 +315,7 @@ function refreshAll(){Object.keys(LOAD).forEach(k=>delete LOAD[k]);render()}
 
 async function render(){
  const t=T;
- if(t==='prod'||t==='brand'||t==='set'){$('body').innerHTML={prod:prod,brand:brand,set:settingsv}[t]();return}
+ if(t==='prod'||t==='brand'||t==='set'||t==='svc'){$('body').innerHTML={prod:prod,brand:brand,set:settingsv,svc:svcv}[t]();return}
  $('body').innerHTML='<div class="card"><div class="empty">Loading…</div></div>';
  try{
   if(t==='dash')await Promise.all([need('core'),need('pb'),need('wd')]);
@@ -336,7 +336,7 @@ auth.onAuthStateChanged(async u=>{
  if(!a||!a.exists){$('msg').innerHTML='This account does not have admin access.<br><span style="opacity:.7">Account ID: '+esc(u.uid)+'</span>';auth.signOut();return}
  const d=await db.doc('settings/site').get();
  if(d.exists){S={...DEFAULTS,...d.data()};if(!Array.isArray(d.data().categories)||d.data().categories.length===0)S.categories=DEFAULTS.categories}else{S=JSON.parse(JSON.stringify(DEFAULTS));await db.doc('settings/site').set(S)}
- S.socials=S.socials||[];
+ S.socials=S.socials||[];S.services=S.services||JSON.parse(JSON.stringify(DEFAULTS.services));
  $('who').textContent=u.email||'';
  $('sideName').textContent=(S.name||'Sabrix')+' Admin';
  
@@ -512,6 +512,13 @@ function prod(){return S.categories.map((c,i)=>`<div class="card"><div class="r"
 <label>Bundles (name · size in GB · price GH₵)</label>${c.items.map((x,j)=>`<div class="r"><input value="${esc(x.label)}" oninput="set('categories.${i}.items.${j}.label',this.value)"><input type="number" step="any" style="width:90px" value="${x.gb||0}" oninput="set('categories.${i}.items.${j}.gb',this.value,1)"><input type="number" step="any" style="width:100px" value="${x.price}" oninput="set('categories.${i}.items.${j}.price',this.value,1)"><button class="d sm" type="button" onclick="S.categories[${i}].items.splice(${j},1);render()">✕</button></div>`).join('')}
 <div class="row-actions" style="margin-top:8px"><button class="g sm" type="button" onclick="S.categories[${i}].items.push({label:'New',gb:0,price:0});render()">+ Add bundle</button><button class="d sm" type="button" onclick="if(confirm('Delete this whole category?')){S.categories.splice(${i},1);render()}">Delete category</button></div></div>`).join('')+
 `<button type="button" onclick="S.categories.push({id:'c'+Date.now().toString(36),name:'New Product',code:'',img:'',enabled:true,items:[{label:'Item',gb:0,price:0}]});render()">${ic('plus')}Add new product category</button>`}
+
+/* ---------- services (vouchers, Netflix, virtual numbers) ---------- */
+function svcv(){return`<p class="note">Turn a service ON only when you are ready to sell it. While it is OFF, customers who tap it see a "not available" page. Orders for these products arrive under <b>Orders</b> as <b>Processing</b>; deliver by WhatsApp/SMS, then set the status to <b>Delivered</b>.</p>`+S.services.map((s,i)=>`<div class="card"><div class="card-head"><h3>${esc(s.icon||'')} ${esc(s.name)}</h3><button type="button" class="${s.available?'d':''}" onclick="togSvc(${i})">${s.available?'● Available — tap to take offline':'Approve — make available'}</button></div>
+<div class="cols2">${f('Name',`services.${i}.name`)}${f('Icon (emoji)',`services.${i}.icon`)}</div>${f('Short description',`services.${i}.tagline`)}${f('Message shown while NOT available (optional)',`services.${i}.note`)}
+<label>Options (name · price GH₵)</label>${(s.items||[]).map((x,j)=>`<div class="r"><input value="${esc(x.label)}" oninput="set('services.${i}.items.${j}.label',this.value)"><input type="number" step="any" style="width:110px" value="${x.price}" oninput="set('services.${i}.items.${j}.price',this.value,1)"><button class="d sm" type="button" onclick="S.services[${i}].items.splice(${j},1);render()">✕</button></div>`).join('')}
+<div class="row-actions" style="margin-top:8px"><button class="g sm" type="button" onclick="S.services[${i}].items.push({label:'New option',price:0});render()">+ Add option</button><button class="d sm" type="button" onclick="if(confirm('Delete this service?')){S.services.splice(${i},1);save();render()}">Delete</button></div></div>`).join('')+`<button type="button" onclick="S.services.push({id:'s'+Date.now().toString(36),name:'New Service',tagline:'',icon:'✨',colors:['#0fa968','#06784a'],available:false,note:'',items:[{label:'Option',price:0}]});render()">${ic('plus')}Add new service</button>`}
+async function togSvc(i){const s=S.services[i];if(!s.available&&!(s.items||[]).some(x=>+x.price>0)){toast('Set a price above 0 on at least one option first',1);return}s.available=!s.available;await save();render()}
 function settingsv(){return`<div class="grid2e"><div class="card"><h3>SMS to customers (Arkesel)</h3><p class="sub">Messages sent when someone buys a bundle</p>${f('Website address (put in the SMS, e.g. https://yoursite.com)','siteUrl')}${f('SMS sender name (must be approved by Arkesel)','smsSender')}
 <label class="chk"><input type="checkbox" ${S.smsOrder!==false?'checked':''} onchange="set('smsOrder',this.checked)"> SMS the buyer when an order is received</label>
 <label class="chk"><input type="checkbox" ${S.smsBuyer!==false?'checked':''} onchange="set('smsBuyer',this.checked)"> SMS the buyer when the data is delivered</label>
