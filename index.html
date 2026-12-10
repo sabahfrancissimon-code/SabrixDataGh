@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sabrix Data Hub</title>
+<title>SabrixData</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -380,6 +380,9 @@ select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(15,169,
 .svc-tag.soon{background:#fff3df;color:#a8620a}
 [data-theme=dark] .svc-tag.soon{background:#33260f;color:#ffc46b}
 .svc.off .svc-ic{filter:saturate(.55)}
+.svc-ic.has-img{width:64px;height:64px;padding:7px;background:#fff;border:1px solid var(--bd);box-shadow:var(--sh-sm)}
+.svc-ic img{width:100%;height:100%;object-fit:contain;border-radius:10px}
+.svc-page .svc-ic.has-img{width:96px;height:96px}
 .how{display:grid;gap:12px;margin-top:6px}
 @media(min-width:700px){.how{grid-template-columns:repeat(3,1fr)}}
 .how-step{display:flex;gap:14px;align-items:center;padding:16px;background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh-sm)}
@@ -622,12 +625,13 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S=DEFAULTS,cat,item,user,unsubs=[];
 const mergeS=d=>{const m={...DEFAULTS,...d},sv=Array.isArray(d.services)?d.services:[];m.services=[...sv,...(DEFAULTS.services||[]).filter(x=>!sv.some(y=>y.id===x.id))];return m};
+const ico=s=>s.img?`<img src="${esc(s.img)}" alt="">`:esc(s.icon||'✨'),hi=s=>s.img?' has-img':'';
 const svcCat=id=>{const s=(S.services||[]).find(x=>x.id===id);return s?{id:s.id,name:s.name,code:'',img:'',svc:true,items:(s.items||[]).filter(x=>+x.price>0)}:null};
-function renderSvcs(){const l=(S.services||[]).filter(s=>s.enabled!==false);$('svcHead').classList.toggle('hide',!l.length);$('svcs').innerHTML=l.map((s,i)=>{const a=s.available===true,c=s.colors||['#0fa968','#06784a'];return`<button type="button" class="svc ${a?'':'off'}" style="--g1:${esc(c[0])};--g2:${esc(c[1])};animation-delay:${i*70}ms" onclick="openSvc('${esc(s.id)}')"><span class="svc-ic">${esc(s.icon||'✨')}</span><b>${esc(s.name)}</b><small>${esc(s.tagline||'')}</small><span class="svc-tag ${a?'live':'soon'}">${a?'● Available':'Not available yet'}</span></button>`}).join('')}
+function renderSvcs(){const l=(S.services||[]).filter(s=>s.enabled!==false);$('svcHead').classList.toggle('hide',!l.length);$('svcs').innerHTML=l.map((s,i)=>{const a=s.available===true,c=s.colors||['#0fa968','#06784a'];return`<button type="button" class="svc ${a?'':'off'}" style="--g1:${esc(c[0])};--g2:${esc(c[1])};animation-delay:${i*70}ms" onclick="openSvc('${esc(s.id)}')"><span class="svc-ic${hi(s)}">${ico(s)}</span><b>${esc(s.name)}</b><small>${esc(s.tagline||'')}</small><span class="svc-tag ${a?'live':'soon'}">${a?'● Available':'Not available yet'}</span></button>`}).join('')}
 function openSvc(id){const s=(S.services||[]).find(x=>x.id===id);if(!s)return;const c=svcCat(id);
  if(s.available===true&&c&&c.items.length)return pick(id);
  const g=s.colors||['#0fa968','#06784a'];
- $('svcPage').innerHTML=`<div class="svc-ic" style="--g1:${esc(g[0])};--g2:${esc(g[1])}">${esc(s.icon||'✨')}</div><h1>${esc(s.name)}</h1><span class="svc-tag soon">Not available right now</span><p>${esc(s.note||'This product is not available at the moment. Please wait, we will make it available very soon.')}</p><div class="row"><a class="ghost" style="padding:12px 20px;border-radius:14px;border:1px solid var(--bd)" href="https://wa.me/${esc(String(S.whatsapp||'').replace(/\D/g,''))}?text=${encodeURIComponent('Hello, please notify me when '+s.name+' is available')}" target="_blank" rel="noopener">💬 Notify me on WhatsApp</a><button type="button" onclick="show('home')">Back to home</button></div>`;show('service')}
+ $('svcPage').innerHTML=`<div class="svc-ic${hi(s)}" style="--g1:${esc(g[0])};--g2:${esc(g[1])}">${ico(s)}</div><h1>${esc(s.name)}</h1><span class="svc-tag soon">Not available right now</span><p>${esc(s.note||'This product is not available at the moment. Please wait, we will make it available very soon.')}</p><div class="row"><a class="ghost" style="padding:12px 20px;border-radius:14px;border:1px solid var(--bd)" href="https://wa.me/${esc(String(S.whatsapp||'').replace(/\D/g,''))}?text=${encodeURIComponent('Hello, please notify me when '+s.name+' is available')}" target="_blank" rel="noopener">💬 Notify me on WhatsApp</a><button type="button" onclick="show('home')">Back to home</button></div>`;show('service')}
 function buyText(){const v=cat&&cat.svc,q=x=>document.querySelector('#v-buy '+x);q('.eyebrow').textContent=v?'SELECTED SERVICE':'SELECTED NETWORK';q('.buy-options h2').textContent=v?'Choose an option':'Data size';q('.product-phone label').textContent=v?'Your WhatsApp / phone number *':'Beneficiary phone number *';q('.product-phone .field-hint').textContent=v?'We will deliver your order to this number.':'Enter the number that should receive the data bundle.';q('.back-link').textContent=v?'← Back':'← Back to networks'}
 const SVC_DONE={processing:{s:'Your order is being prepared. We will send it to your number shortly.',pill:'Preparing your order…'},delivered:{t:'Order delivered',s:'Your order has been delivered. Check your phone or WhatsApp.',pill:'Delivered ✅'}};
 
