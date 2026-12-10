@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
-<title>Sabrixsata Admin</title>
+<title>Sabrix Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -204,7 +204,7 @@ td select{min-width:120px;padding:7px 10px;font-size:.82rem}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="../config.js"></script>
+<script src="../config.js?v=20261210b"></script>
 <script>
 firebase.initializeApp(FIREBASE_CONFIG);
 const auth=firebase.auth(),db=firebase.firestore();
@@ -336,7 +336,7 @@ auth.onAuthStateChanged(async u=>{
  if(!a||!a.exists){$('msg').innerHTML='This account does not have admin access.<br><span style="opacity:.7">Account ID: '+esc(u.uid)+'</span>';auth.signOut();return}
  const d=await db.doc('settings/site').get();
  if(d.exists){S={...DEFAULTS,...d.data()};if(!Array.isArray(d.data().categories)||d.data().categories.length===0)S.categories=DEFAULTS.categories}else{S=JSON.parse(JSON.stringify(DEFAULTS));await db.doc('settings/site').set(S)}
- S.socials=S.socials||[];S.services=mergeServices(S.services);
+ S.socials=S.socials||[];S.services=typeof mergeServices==='function'?mergeServices(S.services):(Array.isArray(S.services)?S.services:[]);
  $('who').textContent=u.email||'';
  $('sideName').textContent=(S.name||'Sabrix')+' Admin';
  

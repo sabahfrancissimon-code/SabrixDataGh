@@ -634,7 +634,7 @@ const auth=firebase.auth(),db=firebase.firestore(),fn={httpsCallable:callApi};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S=DEFAULTS,cat,item,user,unsubs=[];
-const mergeS=d=>({...DEFAULTS,...d,services:mergeServices(d.services)});
+const mergeS=d=>({...DEFAULTS,...d,services:typeof mergeServices==='function'?mergeServices(d.services):(Array.isArray(d.services)?d.services:[])});
 const ico=s=>s.img?`<img src="${esc(s.img)}" alt="">`:esc(s.icon||'✨'),hi=s=>s.img?' has-img':'';
 const okItem=x=>+x.price>0&&x.off!==true;
 const svcCat=id=>{const s=(S.services||[]).find(x=>x.id===id);return s?{id:s.id,name:s.name,code:'',img:s.img||'',svc:true,items:(s.items||[]).filter(x=>x.label)}:null};

@@ -336,7 +336,7 @@ auth.onAuthStateChanged(async u=>{
  if(!a||!a.exists){$('msg').innerHTML='This account does not have admin access.<br><span style="opacity:.7">Account ID: '+esc(u.uid)+'</span>';auth.signOut();return}
  const d=await db.doc('settings/site').get();
  if(d.exists){S={...DEFAULTS,...d.data()};if(!Array.isArray(d.data().categories)||d.data().categories.length===0)S.categories=DEFAULTS.categories}else{S=JSON.parse(JSON.stringify(DEFAULTS));await db.doc('settings/site').set(S)}
- S.socials=S.socials||[];S.services=mergeServices(S.services);
+ S.socials=S.socials||[];S.services=typeof mergeServices==='function'?mergeServices(S.services):(Array.isArray(S.services)?S.services:[]);
  $('who').textContent=u.email||'';
  $('sideName').textContent=(S.name||'Sabrix')+' Admin';
  
