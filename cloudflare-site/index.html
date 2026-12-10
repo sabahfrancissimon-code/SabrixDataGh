@@ -483,6 +483,7 @@ select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 4px rgba(15,169,
   <p class="s" id="doneSub">Confirming your payment…</p>
   <div class="done-status"><span class="pill pe" id="donePill">Confirming payment…</span></div>
   <div class="done-alert hide" id="doneAlert" role="alert"></div>
+  <div class="vbox hide" id="nBox"><b>Your virtual number</b><div>Number <code id="nPhone"></code></div><div>SMS code <code id="nCode">waiting…</code></div><button type="button" class="ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText($('nPhone').textContent);this.textContent='Copied ✓'">Copy number</button><small id="nHint">Use this number now to request your verification code. The code appears here by itself (up to 20 minutes). If none arrives, the order is cancelled and refunded.</small></div>
   <div class="vbox hide" id="vBox"><b>Your voucher</b><div>PIN <code id="vPin"></code></div><div>Serial <code id="vSerial"></code></div><button type="button" class="ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText(($('vPin').textContent+' '+$('vSerial').textContent).trim());this.textContent='Copied ✓'">Copy</button><small>Check results at ghana.waecdirect.org (WASSCE) or eresults.waecgh.org (BECE). Keep this safe.</small></div>
   <div class="done-summary">
     <div class="row"><span>Bundle</span><b id="doneItem">—</b></div>
@@ -734,6 +735,8 @@ const DONE={
  failed:{t:'Delivery failed',s:'We could not deliver this bundle. Please contact support with your tracking ID.',pill:'Failed',cls:'fa',badge:'✕',bc:'is-fail'},
  error:{t:'Payment not completed',s:'Your order was not completed.',pill:'Not completed',cls:'fa',badge:'✕',bc:'is-fail'}
 };
+let vnTimer=null;
+function showNumber(dd,id){$('nBox').classList.toggle('hide',!dd.vnPhone);if(!dd.vnPhone){clearInterval(vnTimer);return}$('nPhone').textContent=dd.vnPhone;$('nCode').textContent=dd.vnCode||'waiting…';clearInterval(vnTimer);if(dd.status==='processing'&&!dd.vnCode)vnTimer=setInterval(()=>callPublic('vnCheck',{orderId:id}).catch(()=>{}),5000)}
 function setDoneStatus(st){const d={...(DONE[st]||DONE.pending),...((cat&&cat.svc&&SVC_DONE[st])||{})};
  $('doneTitle').textContent=d.t;$('doneSub').textContent=d.s;
  $('donePill').textContent=d.pill;$('donePill').className='pill '+d.cls;
@@ -752,7 +755,7 @@ function showConfirmation(id,method){
  $('doneMethod').textContent=method==='wallet'?'Sabrix Wallet':'Paystack (Mobile Money)';
  $('doneTx').classList.toggle('hide',!user);
  setDoneStatus('pending');show('done');
- doneUnsub=db.collection('orders').doc(id).onSnapshot(d=>{if(!d.exists)return;const st=d.data().status;if(doneFailed&&st==='pending')return;if(st==='failed')doneFailed=false;setDoneStatus(st);const dd=d.data();$('vBox').classList.toggle('hide',!dd.voucherPin);if(dd.voucherPin){$('vPin').textContent=dd.voucherPin;$('vSerial').textContent=dd.voucherSerial||''}},()=>{});
+ doneUnsub=db.collection('orders').doc(id).onSnapshot(d=>{if(!d.exists)return;const st=d.data().status;if(doneFailed&&st==='pending')return;if(st==='failed')doneFailed=false;setDoneStatus(st);const dd=d.data();showNumber(dd,id);$('vBox').classList.toggle('hide',!dd.voucherPin);if(dd.voucherPin){$('vPin').textContent=dd.voucherPin;$('vSerial').textContent=dd.voucherSerial||''}},()=>{});
 }
 $('copyId').onclick=()=>{const id=$('doneId').textContent,hint=()=>toast('Press and hold the ID to copy it');
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(()=>toast('Tracking ID copied')).catch(hint);else hint()};
