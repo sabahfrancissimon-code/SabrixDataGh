@@ -1,0 +1,432 @@
+firebase.initializeApp(FIREBASE_CONFIG);
+const auth=firebase.auth(),db=firebase.firestore(),fn={httpsCallable:callApi};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=DEFAULTS,cat,item,user,unsubs=[];
+const mergeS=d=>({...DEFAULTS,...d,services:typeof mergeServices==='function'?mergeServices(d.services):(Array.isArray(d.services)?d.services:[])});
+const ico=s=>s.img?`<img src="${esc(s.img)}" alt="">`:esc(s.icon||'✨'),hi=s=>s.img?' has-img':'';
+const okItem=x=>+x.price>0&&x.off!==true;
+const svcCat=id=>{const s=(S.services||[]).find(x=>x.id===id);return s?{id:s.id,name:s.name,code:'',img:s.img||'',svc:true,items:(s.items||[]).filter(x=>x.label)}:null};
+function renderSvcs(){const l=(S.services||[]).filter(s=>s.enabled!==false);$('svcHead').classList.toggle('hide',!l.length);$('svcs').innerHTML=l.map(s=>{const a=s.available===true;return`<div class="net ${a?'':'off'}" onclick="openSvc('${esc(s.id)}')"><div class="net-media">${s.img?`<img src="${esc(s.img)}" alt="${esc(s.name)}" loading="lazy" decoding="async">`:`<div class="ph" style="font-size:3.6rem">${esc(s.icon||'✨')}</div>`}</div><span>${esc(s.name)}</span>${a?'<em class="ribbon">NEW</em>':''}<small class="net-caption" style="${a?'':'color:#a8620a'}">${a?'Tap to order':'Not available yet'}</small></div>`}).join('')}
+function openSvc(id){const s=(S.services||[]).find(x=>x.id===id);if(!s)return;const c=svcCat(id);
+ if(s.available===true&&c&&c.items.some(okItem))return pick(id);
+ const g=s.colors||['#0fa968','#06784a'];
+ $('svcPage').innerHTML=`<div class="svc-ic${hi(s)}" style="--g1:${esc(g[0])};--g2:${esc(g[1])}">${ico(s)}</div><h1>${esc(s.name)}</h1><span class="svc-tag soon">Not available right now</span><p>${esc(s.note||'This product is not available at the moment. Please wait, we will make it available very soon.')}</p><div class="row"><a class="ghost" style="padding:12px 20px;border-radius:14px;border:1px solid var(--bd)" href="https://wa.me/${esc(String(S.whatsapp||'').replace(/\D/g,''))}?text=${encodeURIComponent('Hello, please notify me when '+s.name+' is available')}" target="_blank" rel="noopener">💬 Notify me on WhatsApp</a><button type="button" onclick="show('home')">Back to home</button></div>`;show('service')}
+function buyText(){const v=cat&&cat.svc,q=x=>document.querySelector('#v-buy '+x);q('.eyebrow').textContent=v?'SELECTED SERVICE':'SELECTED NETWORK';q('.buy-options h2').textContent=v?'Choose an option':'Data size';q('.product-phone label').textContent=v?'Your WhatsApp / phone number *':'Beneficiary phone number *';q('.product-phone .field-hint').textContent=v?'We will deliver your order to this number.':'Enter the number that should receive the data bundle.';q('.back-link').textContent=v?'← Back':'← Back to networks'}
+const SVC_DONE={processing:{s:'Your order is being prepared. We will send it to your number shortly.',pill:'Preparing your order…'},delivered:{t:'Order delivered',s:'Your order has been delivered. Check your phone or WhatsApp.',pill:'Delivered ✅'}};
+
+let toastTimer;
+let wdRows=[],rerenderActivity=null,wdId=null,wdIdAmt=0,wdBusy=false,wdAccount=null,wdCanVerify=true,wdEmailHint='',wdSetupMode=false,wdResendAt=0,wdPoll=0,wdInfo={min:5,fee:0};
+let doneUnsub=null,doneFailed=false,orderRef=null,orderSig='',orderCreated=false,payBusy=false;
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',4500)};
+const rec=()=>{try{return JSON.parse(localStorage.ids||'[]')}catch(e){return[]}};
+const recent=()=>{$('recent').innerHTML=rec().length?'<p class="s">Your recent orders</p>'+rec().map(i=>`<button class="ghost" style="margin:0 6px 6px 0" onclick="$('tid').value='${i}';track()">${i.slice(0,6)}…</button>`).join(''):''};
+const show=v=>{if(v!=='done'&&doneUnsub){doneUnsub();doneUnsub=null}if((v==='account'||v==='wallet'||v==='transactions'||v==='orders')&&!user)v='auth';['home','service','buy','checkout','done','track','auth','account','wallet','transactions','orders','terms','privacy','refund'].forEach(x=>{const e=$('v-'+x);if(e)e.classList.toggle('hide',x!==v)});document.querySelectorAll('.bottom-item').forEach(b=>b.classList.toggle('active',b.dataset.view===v||(v==='wallet'||v==='orders'&&b.dataset.view==='account')));if(v==='track')recent();if(v==='wallet'||v==='transactions'){wdPoll=0;setTimeout(loadWithdrawals,0)}if(v==='account'&&user){$('accountEmail').textContent=user.email||'Your Sabrix account';$('profileName').textContent=(user.displayName||'My Profile')}scrollTo(0,0)};
+const setT=t=>{document.documentElement.dataset.theme=t;localStorage.theme=t;const dark=t==='dark';$('th').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');$('th').setAttribute('title',dark?'Switch to light mode':'Switch to dark mode');$('th').setAttribute('aria-pressed',String(dark));};
+setT(localStorage.theme||'light');$('th').onclick=()=>setT(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('menuToggle').onclick=()=>{const open=$('headerMenu').classList.toggle('menu-open');$('menuToggle').setAttribute('aria-expanded',String(open));$('menuToggle').setAttribute('aria-label',open?'Close menu':'Open menu')};function closeMenu(){$('headerMenu').classList.remove('menu-open');$('menuToggle').setAttribute('aria-expanded','false');$('menuToggle').setAttribute('aria-label','Open menu')}function menuGo(view){if((view==='transactions'||view==='account')&&!user)view='auth';show(view);closeMenu()}document.addEventListener('click',e=>{if(!$('headerMenu').contains(e.target)&&!$('menuToggle').contains(e.target))closeMenu()});
+const FEE=()=>(S.fee||0)/100,C=id=>S.categories.find(c=>c.id===id)||svcCat(id)||{name:id};
+function applyS(){
+ document.title=S.name+' – Affordable Data Bundles';
+ const lg=`<img src="${esc(S.logo||'img/logo-96.png')}" alt="" onerror="this.style.display='none'">`+`<span>${esc(S.name)}</span>`;$('lg').innerHTML=lg;$('flg').innerHTML=lg;
+ $('hT').textContent=S.heroTitle;$('hS').textContent=S.heroSub;$('fab').textContent=S.about;$('fn').textContent=S.name;
+ $('nets').innerHTML=S.categories.filter(c=>c.enabled!==false).map(c=>`<div class="net" onclick="pick('${esc(c.id)}')"><div class="net-media">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)} logo" loading="lazy" decoding="async">`:`<div class="ph">${esc(c.name[0])}</div>`}</div><span>${esc(c.name)}</span><small class="net-caption">Choose network</small></div>`).join('');
+ renderSvcs();
+ $('soc').innerHTML=(S.socials||[]).map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`).join('');
+ const wa=`https://wa.me/${S.whatsapp}?text=Hello%20admin,%20I%20need%20help%20with%20my%20order`;$('wa').href=wa;$('fwa').href=wa;
+ $('fmail').textContent='✉️ '+S.email;$('fmail').href='mailto:'+S.email;$('fph').textContent='📞 '+S.phone;$('fph').href='tel:'+S.phone;
+ $('yr').textContent=new Date().getFullYear();$('fnote').textContent=(S.est?'Est. '+S.est+' · ':'')+(S.footerNote||'');
+ const wl=S.whatsapp?'https://wa.me/'+String(S.whatsapp).replace(/\D/g,''):'';
+ document.querySelectorAll('.lg-name').forEach(e=>e.textContent=S.name||'Sabrix Data Hub');
+ document.querySelectorAll('.lg-email').forEach(e=>e.textContent=S.email||'');
+ document.querySelectorAll('.lg-phone').forEach(e=>e.textContent=S.phone||'');
+ document.querySelectorAll('.lg-wa').forEach(e=>e.textContent=wl)}
+applyS();db.collection('settings').doc('site').get().then(d=>{if(d.exists){S=mergeS(d.data());applyS()}}).catch(()=>{});
+function pick(id){resetOrder();cat=C(id);item=null;gaEvent('select_item',{item_list_name:cat.name});$('bn').textContent=cat.name;$('bp').textContent='Choose your preferred data size.';
+ const image=$('buyImg'),initial=$('buyInitial');if(cat.img){image.src=cat.img;image.alt=cat.name+' logo';image.hidden=false;initial.hidden=true}else{image.hidden=true;initial.hidden=false;initial.textContent=(cat.name||'S').charAt(0).toUpperCase()}
+ $('summaryNetwork').textContent=(cat.name||'S').charAt(0).toUpperCase();$('summaryName').textContent='Choose a data size';$('summaryPrice').textContent='GH₵0.00';$('summarySubtotal').textContent='GH₵0.00';$('summaryTotal').textContent='GH₵0.00';
+ const prices=(cat.items||[]).map(x=>+x.price).filter(p=>p>0);$('priceRange').textContent=prices.length?'GH₵'+Math.min(...prices).toFixed(2)+' – GH₵'+Math.max(...prices).toFixed(2):'';
+ $('sizes').innerHTML=(cat.items||[]).map((x,i)=>cat.svc&&!okItem(x)?`<div class="sz off">${esc(x.label)}<small>Not available yet</small></div>`:`<div class="sz" onclick="sel(this,${i})">${esc(x.label)}<small>GH₵${(+x.price).toFixed(2)}</small></div>`).join('');
+ $('continueBtn').disabled=true;$('payBtn').disabled=true;show('buy');refreshSummary();buyText()}
+const total=()=>+(item.price*(1+FEE())).toFixed(2),okPhone=p=>/^0\d{9}$/.test(p);
+function sel(el,i){resetOrder();item=cat.items[i];document.querySelectorAll('.sz').forEach(s=>s.classList.remove('on'));el.classList.add('on');
+ $('continueBtn').disabled=false;$('bp').textContent=cat.name+' · '+item.label;refreshSummary()}
+function refreshSummary(){if(!$('summaryName'))return;const phone=$('ben').value.trim();$('summaryPhone').textContent=phone||'Not entered';if(item){$('summaryName').textContent=cat.name+' – '+item.label;$('summaryPrice').textContent='GH₵'+total().toFixed(2);$('summarySubtotal').textContent='GH₵'+total().toFixed(2);$('summaryTotal').textContent='GH₵'+total().toFixed(2)}else{$('summaryName').textContent='Choose a data size';$('summaryPrice').textContent='GH₵0.00';$('summarySubtotal').textContent='GH₵0.00';$('summaryTotal').textContent='GH₵0.00'}}
+$('ben').addEventListener('input',()=>{refreshSummary();$('continueBtn').disabled=!(item&&okPhone($('ben').value.trim()))});
+$('continueBtn').onclick=()=>{if(!item)return toast('Choose a data size first');if(!okPhone($('ben').value.trim()))return toast('Enter a valid 10-digit beneficiary number');refreshSummary();$('payBtn').disabled=false;$('payBtn').innerHTML='<span class="pay-dot"></span><span><b>Pay with Paystack</b><small>GH₵'+total().toFixed(2)+' · Secure Mobile Money payment</small></span><strong class="pay-arrow">→</strong>';if(user){$('walBtn').classList.remove('hide');$('walletChoiceHint').textContent='Available balance: GH₵'+walletBalance.toFixed(2)}$('walletNotice').textContent='';show('checkout')};
+function resetOrder(){orderRef=null;orderSig='';orderCreated=false}
+function setPayBusy(b){payBusy=b;$('payBtn').disabled=b;$('walBtn').disabled=b}
+// One checkout = one order. Clicking again re-uses the same order, so nothing is ever charged twice.
+async function newOrder(method){const b=$('ben').value.trim(),by=$('byr').value.trim();if(!item)return toast('Select an option');if(!okPhone(b))return toast('Enter a valid 10-digit number');if(!okPhone(by))return toast('Enter your 10-digit phone number');
+ const sig=[cat.id,item.label,b,by,$('em').value,method,user?user.uid:''].join('|');
+ if(!orderRef||orderSig!==sig){orderRef=db.collection('orders').doc();orderSig=sig;orderCreated=false}
+ if(!orderCreated){
+  await orderRef.set({id:orderRef.id,uid:user?user.uid:null,network:cat.id,netName:cat.name,kind:cat.svc?'service':'data',label:item.label,gb:item.gb||0,price:+item.price,phone:b,buyerPhone:by,email:$('em').value||(b+'@subrexdatahub.com'),method,status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()});
+  orderCreated=true;
+ }
+ return orderRef.id}
+$('payBtn').onclick=async()=>{
+ if(payBusy)return;setPayBusy(true);
+ try{
+  const id=await newOrder('paystack');if(!id)return;
+  let paid=false;await loadPaystack();
+  PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user?user.email:($('em').value||$('ben').value+'@subrexdatahub.com'),amount:Math.round(total()*100),currency:'GHS',ref:id,channels:['mobile_money'],metadata:{orderId:id},
+   callback:r=>{paid=true;addPending('o',id);resetOrder();showConfirmation(id,'paystack');
+    callPublic('verifyAndDeliver',{reference:r.reference,orderId:id}).then(()=>removePending('o',id)).catch(e=>showDoneAlert('We received your payment but could not confirm it just yet ('+e.message+'). Keep your tracking ID. Your order will complete automatically as soon as your internet connection is back.'))},
+   onClose:()=>{if(!paid){resetOrder();toast('Payment cancelled')}}}).openIframe();
+ }catch(e){toast((e&&e.message)||'Could not start the payment. Please try again.')}
+ finally{setPayBusy(false)}
+};
+$('walBtn').onclick=async()=>{
+ if(payBusy)return;
+ if(!user)return toast('Sign in to use your Sabrix Wallet');
+ const due=total();
+ if(walletBalance<due){$('walletNotice').textContent='You do not have enough available wallet balance. Your balance is GH₵'+walletBalance.toFixed(2)+' and this order costs GH₵'+due.toFixed(2)+'. Please use Paystack or add money to your wallet.';toast('Insufficient wallet balance. Please use Paystack.');return;}
+ setPayBusy(true);
+ let id;
+ try{id=await newOrder('wallet')}catch(e){setPayBusy(false);return toast((e&&e.message)||'Could not create your order. Please try again.')}
+ if(!id){setPayBusy(false);return}
+ showConfirmation(id,'wallet');
+ try{
+  await fn.httpsCallable('walletBuy')({orderId:id});
+  resetOrder();
+ }catch(e){
+  const msg=e&&e.message?e.message:'Wallet payment could not be completed';
+  doneFailed=true;setDoneStatus('error');
+  showDoneAlert(msg+'. Check your wallet balance and Transactions before trying again, and contact support with your tracking ID if you were charged.');
+ }finally{setPayBusy(false)}
+};
+const DONE={
+ pending:{t:'Order received',s:'Confirming your payment…',pill:'Confirming payment…',cls:'pe',badge:'…',bc:''},
+ processing:{t:'Order placed',s:'Your data bundle is being delivered. This usually takes a few minutes.',pill:'Delivering your data…',cls:'pe',badge:'✓',bc:''},
+ delivered:{t:'Data delivered',s:'Your data bundle has been sent to the beneficiary number.',pill:'Delivered ✅',cls:'ok',badge:'✓',bc:'is-ok'},
+ failed:{t:'Delivery failed',s:'We could not deliver this bundle. Please contact support with your tracking ID.',pill:'Failed',cls:'fa',badge:'✕',bc:'is-fail'},
+ error:{t:'Payment not completed',s:'Your order was not completed.',pill:'Not completed',cls:'fa',badge:'✕',bc:'is-fail'}
+};
+const gaEvent=(n,p)=>{try{window.gtag&&window.gtag('event',n,p||{})}catch(e){}};
+function initGA(){const id=typeof GA_MEASUREMENT_ID!=='undefined'?GA_MEASUREMENT_ID:'';if(!/^G-[A-Z0-9]+$/i.test(id))return;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag('js',new Date());window.gtag('config',id);const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(s)}
+window.addEventListener('load',()=>setTimeout(initGA,2000));
+let psP=null;
+function loadPaystack(){if(window.PaystackPop)return Promise.resolve();return psP||(psP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://js.paystack.co/v1/inline.js';s.onload=res;s.onerror=()=>{psP=null;rej(new Error('Could not load the payment window. Check your connection.'))};document.head.appendChild(s)}))}
+window.addEventListener('load',()=>setTimeout(()=>loadPaystack().catch(()=>{}),3500));
+let vnTimer=null;
+function showNumber(dd,id){$('nBox').classList.toggle('hide',!dd.vnPhone);if(!dd.vnPhone){clearInterval(vnTimer);return}$('nPhone').textContent=dd.vnPhone;$('nCode').textContent=dd.vnCode||'waiting…';clearInterval(vnTimer);if(dd.status==='processing'&&!dd.vnCode)vnTimer=setInterval(()=>callPublic('vnCheck',{orderId:id}).catch(()=>{}),5000)}
+function setDoneStatus(st){const d={...(DONE[st]||DONE.pending),...((cat&&cat.svc&&SVC_DONE[st])||{})};
+ $('doneTitle').textContent=d.t;$('doneSub').textContent=d.s;
+ $('donePill').textContent=d.pill;$('donePill').className='pill '+d.cls;
+ $('doneBadge').textContent=d.badge;$('doneBadge').className='done-badge '+d.bc}
+function showDoneAlert(msg){$('doneAlert').textContent=msg;$('doneAlert').classList.remove('hide')}
+// Confirmation page: shown right after you tap buy, with your tracking ID and live delivery status
+function showConfirmation(id,method){gaEvent('order_placed',{transaction_id:id,payment_method:method,product:cat&&cat.name});
+ if(doneUnsub){doneUnsub();doneUnsub=null}
+ doneFailed=false;
+ try{localStorage.ids=JSON.stringify([id,...rec().filter(x=>x!==id)].slice(0,10))}catch(e){}
+ $('tid').value=id;$('doneId').textContent=id;
+ $('doneAlert').classList.add('hide');
+ $('doneItem').textContent=((cat&&cat.name)||'')+' '+((item&&item.label)||'');
+ $('donePhone').textContent=$('ben').value.trim();
+ $('doneAmount').textContent=item?'GH₵'+total().toFixed(2):'';
+ $('doneMethod').textContent=method==='wallet'?'Sabrix Wallet':'Paystack (Mobile Money)';
+ $('doneTx').classList.toggle('hide',!user);
+ setDoneStatus('pending');show('done');
+ doneUnsub=db.collection('orders').doc(id).onSnapshot(d=>{if(!d.exists)return;const st=d.data().status;if(doneFailed&&st==='pending')return;if(st==='failed')doneFailed=false;setDoneStatus(st);const dd=d.data();showNumber(dd,id);$('vBox').classList.toggle('hide',!dd.voucherPin);if(dd.voucherPin){$('vPin').textContent=dd.voucherPin;$('vSerial').textContent=dd.voucherSerial||''}},()=>{});
+}
+$('copyId').onclick=()=>{const id=$('doneId').textContent,hint=()=>toast('Press and hold the ID to copy it');
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(id).then(()=>toast('Tracking ID copied')).catch(hint);else hint()};
+$('doneTrack').onclick=()=>{$('tid').value=$('doneId').textContent;show('track');track()};
+$('doneAgain').onclick=()=>show('home');
+$('doneTx').onclick=()=>show('transactions');
+/* track() is defined further below */
+const pc=s=>s=='delivered'?'ok':s=='failed'?'fa':'pe';
+/* card() is defined further below */
+
+/* ---------- Sign in / Create account / Google ---------- */
+let authMode='signin';
+function setAuthMode(m){
+ authMode=m;const up=m==='signup';
+ $('tabSignin').classList.toggle('active',!up);$('tabSignup').classList.toggle('active',up);
+ $('tabSignin').setAttribute('aria-selected',String(!up));$('tabSignup').setAttribute('aria-selected',String(up));
+ $('nameField').classList.toggle('hide',!up);$('pwHint').classList.toggle('hide',!up);$('forgotBtn').classList.toggle('hide',up);
+ $('authTitle').textContent=up?'Create your account':'Welcome back';
+ $('authSub').textContent=up?"Join Sabrix in seconds. It's free.":'Sign in to continue to your account.';
+ $('authSubmit').textContent=up?'Create account':'Sign in';
+ $('googleLabel').textContent=up?'Sign up with Google':'Continue with Google';
+ $('ap').setAttribute('autocomplete',up?'new-password':'current-password');
+}
+$('tabSignin').onclick=()=>setAuthMode('signin');
+$('tabSignup').onclick=()=>setAuthMode('signup');
+function authError(e){
+ const m={
+  'auth/email-already-in-use':'This email already has an account. Please sign in instead.',
+  'auth/invalid-email':'That email address does not look right.',
+  'auth/weak-password':'Password is too weak. Use at least 6 characters.',
+  'auth/user-not-found':'No account found with that email.',
+  'auth/wrong-password':'Incorrect email or password.',
+  'auth/invalid-credential':'Incorrect email or password.',
+  'auth/invalid-login-credentials':'Incorrect email or password.',
+  'auth/too-many-requests':'Too many attempts. Please wait a moment and try again.',
+  'auth/network-request-failed':'Network problem. Check your internet and try again.',
+  'auth/operation-not-allowed':'This sign-in method is not turned on yet. Enable it in Firebase Console > Authentication > Sign-in method.',
+  'auth/unauthorized-domain':'This website address is not authorised for sign-in. Add it in Firebase Console > Authentication > Settings > Authorized domains.',
+  'auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.',
+  'auth/account-exists-with-different-credential':'An account already exists with this email using a different sign-in method.'
+ };
+ return m[e&&e.code]||(e&&e.message)||'Something went wrong. Please try again.';
+}
+// Make sure every signed-in person has a wallet profile (never blocks sign-in if it fails)
+async function ensureUserDoc(u){
+ try{
+  const ref=db.collection('users').doc(u.uid),s=await ref.get();
+  if(!s.exists)await ref.set({email:u.email||'',balance:0,created:firebase.firestore.FieldValue.serverTimestamp(),lastActive:firebase.firestore.FieldValue.serverTimestamp()});
+ }catch(e){}
+}
+async function submitAuth(){
+ const email=$('ae').value.trim(),pass=$('ap').value,name=$('an').value.trim(),up=authMode==='signup';
+ if(up&&!name)return toast('Please enter your full name');
+ if(!email)return toast('Please enter your email address');
+ if(!pass)return toast('Please enter your password');
+ if(up&&pass.length<6)return toast('Password must be at least 6 characters');
+ const btn=$('authSubmit'),label=btn.textContent;btn.disabled=true;btn.textContent='Please wait…';
+ try{
+  if(up){
+   const c=await auth.createUserWithEmailAndPassword(email,pass);
+   await c.user.updateProfile({displayName:name}).catch(()=>{});
+   await ensureUserDoc(c.user);
+   toast('Account created. Welcome to Sabrix!');
+  }else{
+   await auth.signInWithEmailAndPassword(email,pass);
+  }
+ }catch(e){toast(authError(e))}
+ finally{btn.disabled=false;btn.textContent=label}
+}
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();submitAuth()});
+$('googleBtn').onclick=async()=>{
+ const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+ const btn=$('googleBtn');btn.disabled=true;
+ try{
+  const c=await auth.signInWithPopup(p);
+  await ensureUserDoc(c.user);
+ }catch(e){
+  if(e&&(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'))return;
+  if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')){
+   try{await auth.signInWithRedirect(p);return}catch(e2){e=e2}
+  }
+  toast(authError(e));
+ }finally{btn.disabled=false}
+};
+auth.getRedirectResult().then(r=>{if(r&&r.user)return ensureUserDoc(r.user)}).catch(e=>{if(e&&e.code)toast(authError(e))});
+$('forgotBtn').onclick=async()=>{
+ const email=$('ae').value.trim();
+ if(!email)return toast('Type your email above first, then tap Forgot password');
+ try{await auth.sendPasswordResetEmail(email);toast('Password reset link sent. Check your email.')}catch(e){toast(authError(e))}
+};
+$('out').onclick=()=>auth.signOut().then(()=>show('home'));
+
+let walletBalance=0;
+auth.onAuthStateChanged(u=>{user=u;setTimeout(recoverPending,800);checkAdmin();unsubs.forEach(f=>f());unsubs=[];$('accountMenu').querySelector('span:last-child').textContent='My Account';$('guest').classList.toggle('hide',!!u);$('walBtn').classList.toggle('hide',!u);
+ if(!u){wdRows=[];rerenderActivity=null;walletBalance=0;$('homeGreeting').textContent='Hello there! 👋';$('homeBal').textContent='Sign in to view';$('profileBal').textContent='GH₵ 0.00';$('homeRecent').innerHTML='<p class="s">Sign in to see your latest transactions.</p>';if(!$('v-auth').classList.contains('hide'))show('auth');return;}
+ // Keep customers on the public homepage after sign-in; account tools are separate pages.
+ if(!$('v-auth').classList.contains('hide'))show('home');
+ $('accountEmail').textContent=u.email||'Your Sabrix account';
+ db.collection('users').doc(u.uid).update({lastActive:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
+ unsubs.push(db.collection('users').doc(u.uid).onSnapshot(d=>{const balance=+(((d.data()||{}).balance)||0);walletBalance=balance;$('bal').textContent='GH₵'+balance.toFixed(2);$('homeBal').textContent='GH₵ '+balance.toFixed(2);$('profileBal').textContent='GH₵ '+balance.toFixed(2);$('walletChoiceHint').textContent='Available balance: GH₵'+balance.toFixed(2);$('homeGreeting').textContent='Hello'+(u.displayName?' , '+u.displayName.split(' ')[0]:' there')+'! 👋';$('homeSub').textContent='Good to see you. Stay connected for less.'}));
+ let orderDocs=[],topupDocs=[];
+ const renderActivity=()=>{
+  const purchases=orderDocs.filter(d=>d.data().status!=='pending').map(d=>{const o=d.data();const when=o.created&&o.created.toDate?o.created.toDate().toLocaleString():'';return {time:o.created&&o.created.toMillis?o.created.toMillis():0,order:true,html:`<div class="row"><span><b>${esc(o.netName||o.network)} ${esc(o.label)}</b><br><small class="s">Data purchase · ${esc(o.phone)} ${when?' · '+esc(when):''}</small></span><span style="text-align:right"><b>GH₵${(+o.price).toFixed(2)}</b><br><span class="pill ${pc(o.status)}">${esc(o.status)}</span></span></div>`}});
+  const topups=topupDocs.map(d=>{const o=d.data();const when=o.created&&o.created.toDate?o.created.toDate().toLocaleString():'';return {time:o.created&&o.created.toMillis?o.created.toMillis():0,order:false,html:`<div class="row"><span><b>Wallet top-up</b><br><small class="s">Added to your Sabrix wallet${when?' · '+esc(when):''}</small></span><span style="text-align:right"><b>+GH₵${(+o.amount).toFixed(2)}</b><br><span class="pill ok">Successful</span></span></div>`}});
+  const wds=wdRows.map(x=>({time:x.created?Date.parse(x.created):0,html:wdRow(x)}));
+  const all=[...purchases,...topups,...wds].sort((a,b)=>b.time-a.time);
+  $('tx').innerHTML=all.length?all.map(x=>x.html).join(''):'<p class="s">No transactions yet. Your wallet top-ups and data purchases will appear here.</p>'; $('homeRecent').innerHTML=all.length?all.slice(0,3).map(x=>x.html).join('')+'<p class="home-view-all"><button class="text-action" onclick="show(\'transactions\')">View all transactions →</button></p>':'<p class="s">No transactions yet. Your recent purchases and wallet top-ups will appear here.</p>'; 
+  $('ordersList').innerHTML=purchases.length?purchases.map(x=>x.html).join(''):'<p class="s">You have not placed any data orders yet.</p>';
+ };
+ rerenderActivity=renderActivity;
+ unsubs.push(db.collection('orders').where('uid','==',u.uid).orderBy('created','desc').limit(50).onSnapshot(s=>{orderDocs=s.docs;renderActivity()}));
+ unsubs.push(db.collection('topups').where('uid','==',u.uid).onSnapshot(s=>{topupDocs=s.docs;renderActivity()}));
+});
+const SX={url:'https://sabrix-api.tidev66.workers.dev'};
+async function callPublic(name,body){
+ const r=await fetch(SX.url+'/'+name,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||('Request failed ('+r.status+')'));
+ return j;
+}
+async function callAuth(name,body){
+ if(!user)throw new Error('Please sign in');
+ const token=await user.getIdToken();
+ const r=await fetch(SX.url+'/'+name,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body||{})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error||('Request failed ('+r.status+')'));
+ return j;
+}
+/* Payments the browser saw succeed but that are not confirmed yet. They are retried automatically
+   (when the page opens, when you sign in, and when the internet comes back). The server also gets a
+   Paystack webhook, so payments are completed even if this device is offline. */
+function getPending(){try{return JSON.parse(localStorage.pendingPay||'[]')}catch(e){return[]}}
+function setPending(a){try{localStorage.pendingPay=JSON.stringify(a)}catch(e){}}
+function addPending(k,r){setPending([...getPending().filter(x=>!(x.k===k&&x.r===r)),{k,r,t:Date.now()}])}
+function removePending(k,r){setPending(getPending().filter(x=>!(x.k===k&&x.r===r)))}
+const expired=(k,r)=>{const p=getPending().find(x=>x.k===k&&x.r===r);return !!p&&Date.now()-p.t>864e5};
+async function creditTopup(ref,quiet){
+ try{
+  const res0=await fn.httpsCallable('verifyTopup')({reference:ref}),res=(res0&&res0.data&&typeof res0.data==='object')?res0.data:res0;
+  removePending('t',ref);
+  if(!(quiet&&res&&res.already))toast(quiet?'We found your earlier payment and added it to your wallet ✅':'Wallet funded ✅');
+  return true;
+ }catch(e){
+  const msg=(e&&e.message)||'';
+  if(/already been used/i.test(msg)){removePending('t',ref);return true}
+  if(expired('t',ref))removePending('t',ref);
+  if(!quiet)toast('Payment received. Your wallet will be credited automatically as soon as it is confirmed. Reference: '+ref);
+  return false;
+ }
+}
+async function recoverOrder(id){
+ let st;
+ try{const d=await db.collection('orders').doc(id).get();st=d.exists?d.data().status:'missing'}catch(e){return}
+ if(st!=='pending'){removePending('o',id);if(st==='delivered'||st==='processing')toast('Your earlier order was completed ✅');return}
+ try{await callPublic('verifyAndDeliver',{orderId:id,reference:id});removePending('o',id);toast('Your earlier order was completed ✅')}
+ catch(e){if(expired('o',id))removePending('o',id)}
+}
+let recovering=false;
+async function recoverPending(){
+ if(recovering)return;recovering=true;
+ try{
+  try{const old=JSON.parse(localStorage.pendingTop||'[]');if(old.length){old.forEach(r=>addPending('t',r));localStorage.removeItem('pendingTop')}}catch(e){}
+  for(const p of getPending()){
+   if(p.k==='o')await recoverOrder(p.r);
+   else if(p.k==='t'&&user)await creditTopup(p.r,true);
+  }
+ }finally{recovering=false}
+}
+window.addEventListener('online',()=>setTimeout(recoverPending,500));
+$('topBtn').onclick=async()=>{const a=+$('top').value;if(!user||a<1)return toast('Enter an amount');
+ const btn=$('topBtn');btn.disabled=true;setTimeout(()=>{btn.disabled=false},2500);
+ try{await loadPaystack()}catch(e){return toast(e.message)}
+ PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user.email,amount:Math.round(a*100),currency:'GHS',ref:'TOP'+Date.now(),channels:['mobile_money'],metadata:{uid:user.uid,type:'topup'},
+  callback:r=>{addPending('t',r.reference);creditTopup(r.reference)},onClose(){}}).openIframe()};
+
+/* ---------- Track an order: by phone number or tracking ID ---------- */
+const fmtDate=c=>{try{const d=c&&c.toDate?c.toDate():(c?new Date(c):null);return d&&!isNaN(d)?d.toLocaleString():''}catch(e){return''}};
+const card=o=>`<div style="margin-top:14px"><div class="row"><span>Tracking ID</span><b style="word-break:break-all;text-align:right">${esc(o.id)}</b></div><div class="row"><span>Item</span><b>${esc(o.netName)} ${esc(o.label)}</b></div><div class="row"><span>Number</span><b>${esc(o.phone)}</b></div>${fmtDate(o.created)?`<div class="row"><span>Date</span><b>${esc(fmtDate(o.created))}</b></div>`:''}<div class="row"><span>Status</span><span class="pill ${pc(o.status)}">${esc(o.status)}</span></div></div>`;
+const helpLine=()=>`<p class="s" style="margin-top:14px">Delayed? <a href="${$('wa').href}">Chat admin on WhatsApp</a></p>`;
+async function track(){
+ const q=$('tid').value.trim();if(!q)return;
+ const box=$('tres');
+ if(/^0\d{9}$/.test(q)){
+  box.innerHTML='<p class="s" style="margin-top:14px">Searching recent orders…</p>';
+  try{
+   const r=await callPublic('trackByPhone',{phone:q}),list=(r&&r.orders)||[];
+   box.innerHTML=list.length?'<p class="s" style="margin-top:14px">Recent orders for '+esc(q)+'</p>'+list.map(card).join('<hr class="track-sep">')+helpLine():'<p class="s" style="margin-top:14px">No recent orders found for this number.</p>';
+  }catch(e){box.innerHTML='<p class="s" style="margin-top:14px">We could not search right now. Please check your internet and try again.</p>'}
+  return;
+ }
+ let d=null;
+ try{d=await db.collection('orders').doc(q).get()}catch(e){}
+ box.innerHTML=d&&d.exists?card(d.data())+helpLine():'<p class="s" style="margin-top:14px">No order found. Check your tracking ID, or search with the phone number you used.</p>';
+}
+$('tbtn').onclick=track;
+$('tid').addEventListener('keydown',e=>{if(e.key==='Enter')track()});
+
+/* ---------- Withdraw to Mobile Money ---------- */
+const wdNames={MTN:'MTN',TELECEL:'Telecel',AT:'AirtelTigo'};
+const wdLabel={processing:['Processing','pe'],paid:['Sent','ok'],review:['Pending','pe'],failed:['Failed · refunded','fa']};
+const wdRow=x=>{const l=wdLabel[x.status]||wdLabel.processing,when=fmtDate(x.created);return `<div class="row"><span><b>Withdrawal to Mobile Money</b><br><small class="s">${esc(wdNames[x.network]||x.network)} ${esc(x.phone)}${when?' · '+esc(when):''}</small></span><span style="text-align:right"><b>-GH₵${(+x.amount).toFixed(2)}</b><br><span class="pill ${l[1]}">${l[0]}</span></span></div>`};
+const newId=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():[...Array(32)].map(()=>Math.floor(Math.random()*16).toString(16)).join('');
+function showWd(){
+ const setup=!wdAccount||wdSetupMode;
+ $('wdSetup').classList.toggle('hide',!setup);$('wdMain').classList.toggle('hide',setup);
+ $('wdSetupTitle').textContent=wdAccount?'Change your withdrawal number':'Add your withdrawal number';
+ $('wdCancel').classList.toggle('hide',!wdAccount);
+ if(wdAccount){$('wdSavedNum').textContent=(wdNames[wdAccount.network]||wdAccount.network)+' · '+wdAccount.phone;$('wdSavedName').textContent=wdAccount.name||''}
+ $('wdSetupHelp').textContent='For your safety we send a 6-digit code to the email you used to create your account ('+(wdEmailHint||'your email')+').'+(wdCanVerify?'':' Verification is not switched on yet, so please contact support.');
+}
+function resetCodes(){$('wdCodes').classList.add('hide');$('wdSetupForm').classList.remove('hide');$('wdEmailCode').value='';$('wdNotice').textContent=''}
+async function loadWithdrawals(){
+ if(!user)return;
+ if(!$('wdName').value&&user.displayName)$('wdName').value=user.displayName;
+ try{
+  const r=await callAuth('myWithdrawals',{});
+  wdInfo={min:+r.min||5,fee:+r.fee||0};wdRows=r.withdrawals||[];
+  wdAccount=r.account||null;wdCanVerify=r.canVerify!==false;wdEmailHint=r.email||'';
+  $('wdHint').textContent='Minimum GH₵'+wdInfo.min.toFixed(2)+' per withdrawal.'+(wdInfo.fee?' A GH₵'+wdInfo.fee.toFixed(2)+' fee applies.':'')+' Money is sent to your verified Mobile Money number, usually within a few minutes.';
+  $('wdList').innerHTML=wdRows.length?'<p class="s" style="margin-top:16px"><b>Recent withdrawals</b></p>'+wdRows.slice(0,5).map(wdRow).join(''):'';
+  showWd();
+  if(rerenderActivity)rerenderActivity();
+  if(wdRows.some(x=>x.status==='processing')&&wdPoll<10){wdPoll++;setTimeout(loadWithdrawals,20000)}
+ }catch(e){}
+}
+/* Adding or changing the withdrawal number: a code goes to the account email AND by SMS; both must be entered */
+async function sendCodes(){
+ const phone=$('wdPhone').value.trim(),name=$('wdName').value.trim(),net=$('wdNet').value,notice=$('wdNotice');
+ notice.textContent='';
+ if(!okPhone(phone))return toast('Enter a valid 10-digit Mobile Money number');
+ if(name.length<2)return toast('Enter the name on your Mobile Money account');
+ const b=$('wdSend'),rb=$('wdResend'),label=b.textContent;b.disabled=true;rb.disabled=true;b.textContent='Sending…';
+ try{
+  const r=await callAuth('startPayoutVerification',{network:net,phone,name});
+  wdResendAt=Date.now()+60000;
+  $('wdSetupForm').classList.add('hide');$('wdCodes').classList.remove('hide');
+  $('wdSentInfo').textContent='We sent a 6-digit code to '+(r.email||'your email')+'. It expires in 10 minutes. Check your spam folder if you do not see it.';
+  toast('Code sent to your email');
+ }catch(e){notice.textContent=(e&&e.message)||'Could not send the codes. Please try again.';toast(notice.textContent)}
+ finally{b.disabled=false;rb.disabled=false;b.textContent=label}
+}
+$('wdSend').onclick=sendCodes;
+$('wdResend').onclick=()=>{if(Date.now()<wdResendAt)return toast('Please wait a minute before asking for a new code');sendCodes()};
+$('wdChange').onclick=()=>{wdSetupMode=true;resetCodes();showWd()};
+$('wdCancel').onclick=()=>{wdSetupMode=false;resetCodes();showWd()};
+$('wdConfirm').onclick=async()=>{
+ const e=$('wdEmailCode').value.trim();
+ if(!/^\d{6}$/.test(e))return toast('Enter the 6-digit code from your email');
+ const b=$('wdConfirm'),label=b.textContent;b.disabled=true;b.textContent='Verifying…';
+ try{
+  const r=await callAuth('confirmPayoutNumber',{emailCode:e});
+  wdAccount=r.account;wdSetupMode=false;resetCodes();$('wdPhone').value='';
+  toast('Withdrawal number saved ✅');showWd();$('wdNotice').textContent='Your withdrawal number is saved. You can now withdraw to it.';loadWithdrawals();
+ }catch(err){const n=$('wdNotice');n.textContent=(err&&err.message)||'Verification failed. Please try again.';toast(n.textContent)}
+ finally{b.disabled=false;b.textContent=label}
+};
+/* Withdrawing: always to the verified number saved on the account */
+$('wdBtn').onclick=async()=>{
+ if(wdBusy||!user)return;
+ if(!wdAccount)return toast('Add and verify your withdrawal number first');
+ const amount=Math.round(+$('wdAmt').value*100)/100,notice=$('wdNotice');
+ notice.textContent='';
+ if(!(amount>=wdInfo.min))return toast('The minimum withdrawal is GH₵'+wdInfo.min.toFixed(2));
+ if(amount>walletBalance)return toast('You only have GH₵'+walletBalance.toFixed(2)+' in your wallet');
+ if(amount<=wdInfo.fee)return toast('That amount is too small after the withdrawal fee');
+ const get=(amount-wdInfo.fee).toFixed(2);
+ if(!confirm('Withdraw GH₵'+amount.toFixed(2)+' to '+(wdNames[wdAccount.network]||'')+' '+wdAccount.phone+' ('+(wdAccount.name||'')+')?'+(wdInfo.fee?'\nA fee of GH₵'+wdInfo.fee.toFixed(2)+' applies, so you will receive GH₵'+get+'.':'')))return;
+ wdBusy=true;$('wdBtn').disabled=true;$('wdBtn').textContent='Processing…';
+ if(wdId&&wdIdAmt!==amount)wdId=null;
+ if(!wdId){wdId='wd-'+newId();wdIdAmt=amount}
+ try{
+  const r=await callAuth('requestWithdrawal',{requestId:wdId,amount});
+  wdId=null;
+  notice.textContent=r.message||'';
+  if(r.ok!==false)$('wdAmt').value='';
+  toast(r.ok===false?'Withdrawal not completed':'Withdrawal requested ✅');
+  wdPoll=0;loadWithdrawals();
+ }catch(e){
+  const msg=(e&&e.message)||'';
+  // A network drop keeps the same request id, so tapping again can never withdraw twice
+  if(!/failed to fetch|network|load failed/i.test(msg))wdId=null;
+  notice.textContent=msg||'Could not send the withdrawal. Please try again.';
+  toast(notice.textContent);
+ }finally{wdBusy=false;$('wdBtn').disabled=false;$('wdBtn').textContent='Withdraw'}
+};
+/* Opening a tracking link from an SMS (…/?track=ORDER_ID) goes straight to that order */
+(function(){try{const t=new URLSearchParams(location.search).get('track');if(t){$('tid').value=t.trim().slice(0,60);show('track');track()}}catch(e){}})();
+
+/* Admin link: shown only to signed-in admins, and takes them to the admin dashboard */
+let isAdmin=false,adminHref='/admin/';
+function showAdminLinks(){['adminMenu','adminTile'].forEach(id=>$(id).classList.toggle('hide',!isAdmin))}
+async function checkAdmin(){
+ const me=user;isAdmin=false;showAdminLinks();
+ if(!me)return;
+ try{const r=await callAuth('adminInfo',{});if(user===me){isAdmin=!!r.admin;adminHref=r.url||'/admin/'}}catch(e){isAdmin=false}
+ showAdminLinks();
+}
+function openAdmin(){closeMenu();location.href=adminHref||'/admin/'}
+/* Opening a policy link (…/?page=terms, privacy or refund) shows that page */
+(function(){try{const pg=new URLSearchParams(location.search).get('page');if(['terms','privacy','refund'].includes(pg))show(pg)}catch(e){}})();
