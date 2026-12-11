@@ -213,8 +213,8 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const WORKER='https://sabrix-api.tidev66.workers.dev';
 let S,T='dash',U=[],O=[],W=[],CAMP=[],AUD=null,PB=null,WERR='',MERR='',RANGE=14,OF='all',WF='attn',CMORE=100;
 const LOAD={};
-const TITLES={svc:'Services',dash:'Dashboard',ord:'Orders',cust:'Customers',wd:'Withdrawals',msg:'Messages',prod:'Products',brand:'Branding & Footer',set:'Settings'};
-const NAV=[['dash','Dashboard','grid'],['ord','Orders','bag'],['cust','Customers','users'],['wd','Withdrawals','send'],['msg','Messages','chat'],['prod','Products','box'],['svc','Services','bag'],['brand','Branding & Footer','palette'],['set','Settings','gear']];
+const TITLES={boost:'Social Boost',svc:'Services',dash:'Dashboard',ord:'Orders',cust:'Customers',wd:'Withdrawals',msg:'Messages',prod:'Products',brand:'Branding & Footer',set:'Settings'};
+const NAV=[['dash','Dashboard','grid'],['ord','Orders','bag'],['cust','Customers','users'],['wd','Withdrawals','send'],['msg','Messages','chat'],['prod','Products','box'],['svc','Services','bag'],['boost','Social Boost','send'],['brand','Branding & Footer','palette'],['set','Settings','gear']];
 const P={
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  bag:'<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/>',
@@ -299,7 +299,7 @@ function hbars(items){
 function buildNav(){$('nav').innerHTML=NAV.map(([k,l,i])=>`<button class="nav" id="nav-${k}" type="button" onclick="go('${k}')">${ic(i)}<span>${l}</span>${k==='wd'?'<em class="badge hide" id="wdBadge"></em>':''}</button>`).join('')}
 function openSide(){$('side').classList.add('open');$('scrim').classList.add('on')}
 function closeSide(){$('side').classList.remove('open');$('scrim').classList.remove('on')}
-function go(t){T=t;NAV.forEach(([k])=>$('nav-'+k).classList.toggle('on',k===t));$('title').textContent=TITLES[t];$('bar').classList.toggle('hide',!['prod','brand','set','svc'].includes(t));closeSide();render();scrollTo(0,0)}
+function go(t){T=t;NAV.forEach(([k])=>$('nav-'+k).classList.toggle('on',k===t));$('title').textContent=TITLES[t];$('bar').classList.toggle('hide',!['prod','brand','set','svc','boost'].includes(t));closeSide();render();scrollTo(0,0)}
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.adminTheme=t}catch(e){}}
 function toggleTheme(){setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')}
 try{setTheme(localStorage.adminTheme||'light')}catch(e){setTheme('light')}
@@ -315,7 +315,7 @@ function refreshAll(){Object.keys(LOAD).forEach(k=>delete LOAD[k]);render()}
 
 async function render(){
  const t=T;
- if(t==='prod'||t==='brand'||t==='set'||t==='svc'){$('body').innerHTML={prod:prod,brand:brand,set:settingsv,svc:svcv}[t]();return}
+ if(t==='prod'||t==='brand'||t==='set'||t==='svc'||t==='boost'){$('body').innerHTML={prod:prod,brand:brand,set:settingsv,svc:svcv,boost:boostv}[t]();return}
  $('body').innerHTML='<div class="card"><div class="empty">Loading…</div></div>';
  try{
   if(t==='dash')await Promise.all([need('core'),need('pb'),need('wd')]);
@@ -336,7 +336,7 @@ auth.onAuthStateChanged(async u=>{
  if(!a||!a.exists){$('msg').innerHTML='This account does not have admin access.<br><span style="opacity:.7">Account ID: '+esc(u.uid)+'</span>';auth.signOut();return}
  const d=await db.doc('settings/site').get();
  if(d.exists){S={...DEFAULTS,...d.data()};if(!Array.isArray(d.data().categories)||d.data().categories.length===0)S.categories=DEFAULTS.categories}else{S=JSON.parse(JSON.stringify(DEFAULTS));await db.doc('settings/site').set(S)}
- S.socials=S.socials||[];S.services=typeof mergeServices==='function'?mergeServices(S.services):(Array.isArray(S.services)?S.services:[]);
+ S.socials=S.socials||[];S.services=typeof mergeServices==='function'?mergeServices(S.services):(Array.isArray(S.services)?S.services:[]);S.smm=Object.assign({enabled:false,markup:40,usdRate:0,items:[]},S.smm||{});
  $('who').textContent=u.email||'';
  $('sideName').textContent=(S.name||'Sabrix')+' Admin';
  
@@ -521,6 +521,21 @@ function svcv(){return`<p class="note">Turn a service ON only when you are ready
 <div class="row-actions" style="margin-top:8px"><button class="g sm" type="button" onclick="S.services[${i}].items.push({label:'New option',price:0});render()">+ Add option</button><button class="d sm" type="button" onclick="if(confirm('Delete this service?')){S.services.splice(${i},1);save();render()}">Delete</button></div></div>`).join('')+`<button type="button" onclick="S.services.push({id:'s'+Date.now().toString(36),name:'New Service',tagline:'',icon:'✨',colors:['#0fa968','#06784a'],available:false,note:'',items:[{label:'Option',price:0}]});render()">${ic('plus')}Add new service</button>`}
 async function togItem(i,j){const x=S.services[i].items[j];x.off=!x.off;await save();render()}
 async function togSvc(i){const s=S.services[i];if(!s.available&&!(s.items||[]).some(x=>+x.price>0&&x.off!==true)){toast('Set a price above 0 on at least one option first',1);return}s.available=!s.available;await save();render()}
+
+/* ---------- social media boost (smmtrustpanel.com) ---------- */
+let SMMLIST=[],SMMBAL=null,SMMQ='',SMMP='';
+const smmUsd=(r)=>{const m=S.smm;return (+r/1000)*(1+(+m.markup||0)/100)*(+m.usdRate||0)};
+function boostv(){const m=S.smm;setTimeout(renderSmmLoad,0);return`<p class="note">Customers pay in cedis. Price = panel price × (1 + your margin) × the dollar rate below. Set the rate first, load services, add the ones you want to sell, then switch Boost ON.</p>
+<div class="card"><div class="card-head"><h3>🚀 Social Media Boost</h3><button type="button" class="${m.enabled?'d':''}" onclick="togBoost()">${m.enabled?'● ON — tap to turn off':'Turn ON (make available)'}</button></div>
+<div class="cols2">${f('Your profit margin (%)','smm.markup','number')}${f('Dollar to cedi rate (GH₵ for $1)','smm.usdRate','number')}</div></div>
+<div class="card"><h3>1. Load services from the panel</h3><button type="button" onclick="loadSmm()">Load services</button><div id="smmLoad"></div></div>
+<div class="card"><h3>2. Services you sell (${m.items.length})</h3>${m.items.map((x,i)=>`<div class="r" style="flex-wrap:wrap"><select onchange="set('smm.items.${i}.platform',this.value)">${SMM_PLATFORMS.concat([{id:'other',n:'More'}]).map(p=>`<option value="${p.id}" ${x.platform===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select><input style="flex:1;min-width:160px" value="${esc(x.name)}" oninput="set('smm.items.${i}.name',this.value)"><small>${x.min}–${x.max} · $${x.rate}/1000 → GH₵${smmUsd(x.rate*1000).toFixed(2)}/1000</small><button class="${x.on===false?'d':'g'} sm" type="button" onclick="togSmm(${i})">${x.on===false?'Off':'On'}</button><button class="d sm" type="button" onclick="S.smm.items.splice(${i},1);render()">✕</button></div>`).join('')||'<p class="sub">Nothing added yet.</p>'}</div>`}
+async function togBoost(){const m=S.smm;if(!m.enabled){if(!(+m.usdRate>0))return toast('Set the dollar to cedi rate first',1);if(!m.items.some(x=>x.on!==false))return toast('Add at least one service first',1)}m.enabled=!m.enabled;await save();render()}
+async function togSmm(i){const x=S.smm.items[i];x.on=x.on===false;await save();render()}
+async function loadSmm(){const b=$('smmLoad');b.innerHTML='<p class="sub">Loading…</p>';try{const r=await api('adminSmmServices');SMMLIST=r.services||[];SMMBAL=r.balance==null?null:(r.balance+' '+r.currency);renderSmmLoad()}catch(e){b.innerHTML='';toast(e.message||'Could not load',1)}}
+function renderSmmLoad(){const b=$('smmLoad');if(!b||!SMMLIST.length)return;const q=SMMQ.toLowerCase(),have=new Set(S.smm.items.map(x=>String(x.id)));const rows=SMMLIST.filter(x=>(!SMMP||smmPlatform(x.category+' '+x.name)===SMMP)&&(!q||(x.name+' '+x.category).toLowerCase().includes(q))).slice(0,40);
+b.innerHTML=`<p class="sub">${SMMLIST.length} services loaded${SMMBAL?' · panel balance '+esc(SMMBAL):''}</p><div class="r"><input id="smmQ" placeholder="Search e.g. followers" value="${esc(SMMQ)}" oninput="SMMQ=this.value;renderSmmLoad();document.getElementById('smmQ').focus()"><select onchange="SMMP=this.value;renderSmmLoad()"><option value="">All platforms</option>${SMM_PLATFORMS.map(p=>`<option value="${p.id}" ${SMMP===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div>`+rows.map(x=>`<div class="r"><small style="flex:1">${esc(x.category)} · ${esc(x.name)}<br>$${x.rate}/1000 · ${x.min}–${x.max}</small>${have.has(String(x.id))?'<small>Added</small>':`<button class="g sm" type="button" onclick="addSmm('${esc(x.id)}')">Add</button>`}</div>`).join('')}
+function addSmm(id){const x=SMMLIST.find(y=>String(y.id)===String(id));if(!x||S.smm.items.some(y=>String(y.id)===String(id)))return;if(S.smm.items.length>=200)return toast('Maximum 200 services',1);S.smm.items.push({id:String(x.id),name:x.name.slice(0,90),platform:smmPlatform(x.category+' '+x.name),rate:x.rate,min:x.min,max:x.max,on:true});renderSmmLoad();const c=document.querySelector('#body .card:last-child h3');if(c)c.textContent='2. Services you sell ('+S.smm.items.length+') — tap Save'}
 function settingsv(){return`<div class="grid2e"><div class="card"><h3>SMS to customers (Arkesel)</h3><p class="sub">Messages sent when someone buys a bundle</p>${f('Website address (put in the SMS, e.g. https://yoursite.com)','siteUrl')}${f('SMS sender name (must be approved by Arkesel)','smsSender')}
 <label class="chk"><input type="checkbox" ${S.smsOrder!==false?'checked':''} onchange="set('smsOrder',this.checked)"> SMS the buyer when an order is received</label>
 <label class="chk"><input type="checkbox" ${S.smsBuyer!==false?'checked':''} onchange="set('smsBuyer',this.checked)"> SMS the buyer when the data is delivered</label>

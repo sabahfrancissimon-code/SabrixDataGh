@@ -19,6 +19,7 @@ const DEFAULTS={
  "smsBeneficiary": false,
  "footerNote": "Built with ❤️ in Ghana",
  "services": [{"id": "waec", "name": "WAEC Results Checker", "tagline": "BECE & WASSCE", "icon": "🎓", "img": "img/waec.webp", "colors": ["#3b2fa0", "#f2b705"], "available": false, "note": "", "items": [{"label": "BECE Results Checker", "price": 0, "off": false, "kfMatch": "BECE"}, {"label": "WASSCE Results Checker", "price": 0, "off": false, "kfMatch": "WASSCE"}]}, {"id": "netflix", "name": "Netflix", "tagline": "Premium streaming plans", "icon": "🎬", "img": "img/netflix.webp", "colors": ["#e50914", "#8f0610"], "available": false, "note": "", "items": [{"label": "Netflix Profile – 1 Month", "price": 0}, {"label": "Netflix Full Account – 1 Month", "price": 0}]}, {"id": "vnumbers", "name": "Virtual Numbers", "tagline": "SMS verification numbers", "icon": "📱", "img": "img/vnumbers.webp", "colors": ["#0ea5e9", "#0b5fa5"], "available": false, "note": "", "items": [{"label": "WhatsApp verification number", "price": 0, "fsProduct": "whatsapp", "fsCountry": "england"}, {"label": "Telegram verification number", "price": 0, "fsProduct": "telegram", "fsCountry": "england"}, {"label": "Other app verification number", "price": 0, "fsProduct": "other", "fsCountry": "england"}]}],
+ "smm": {"enabled": false, "markup": 40, "usdRate": 0, "items": []},
  "socials": [
   {
    "n": "Facebook",
@@ -244,3 +245,19 @@ function mergeServices(saved){
  const ix=id=>{const k=D.findIndex(x=>x.id===id);return k<0?99:k};
  return out.sort((a,b)=>ix(a.id)-ix(b.id));
 }
+
+/* Social media boost platforms (shared by the site and admin) */
+const SMM_PLATFORMS=[
+ {id:'instagram',n:'Instagram',k:['instagram','insta '],c:['#f58529','#dd2a7b'],e:'IG'},
+ {id:'facebook',n:'Facebook',k:['facebook','fb '],c:['#1877f2','#0b4fb3'],e:'f'},
+ {id:'tiktok',n:'TikTok',k:['tiktok','tik tok'],c:['#25f4ee','#fe2c55'],e:'TT'},
+ {id:'youtube',n:'YouTube',k:['youtube'],c:['#ff0000','#a30000'],e:'▶'},
+ {id:'twitter',n:'Twitter / X',k:['twitter','tweet','x.com'],c:['#111827','#374151'],e:'X'},
+ {id:'spotify',n:'Spotify',k:['spotify'],c:['#1db954','#0b7a35'],e:'♫'},
+ {id:'snapchat',n:'Snapchat',k:['snapchat'],c:['#fffc00','#e6c200'],e:'👻'},
+ {id:'linkedin',n:'LinkedIn',k:['linkedin'],c:['#0a66c2','#064a8f'],e:'in'},
+ {id:'telegram',n:'Telegram',k:['telegram'],c:['#2aabee','#1a7db3'],e:'✈'},
+ {id:'discord',n:'Discord',k:['discord'],c:['#5865f2','#3b45b5'],e:'DC'},
+ {id:'twitch',n:'Twitch',k:['twitch'],c:['#9146ff','#5d2bb3'],e:'TV'},
+ {id:'soundcloud',n:'SoundCloud',k:['soundcloud'],c:['#ff5500','#b33c00'],e:'☁'}];
+function smmPlatform(t){t=String(t||'').toLowerCase()+' ';const p=SMM_PLATFORMS.find(p=>p.k.some(k=>t.includes(k)));return p?p.id:'other'}
