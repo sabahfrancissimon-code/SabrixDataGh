@@ -53,77 +53,77 @@ const DEFAULTS={
     {
      "label": "1GB",
      "gb": 1,
-     "price": 4.15
+     "price": 5.30
     },
     {
      "label": "2GB",
      "gb": 2,
-     "price": 8.3
+     "price": 9.60
     },
     {
      "label": "3GB",
      "gb": 3,
-     "price": 12.45
+     "price": 13.90
     },
     {
      "label": "4GB",
      "gb": 4,
-     "price": 16.6
+     "price": 18.50
     },
     {
      "label": "5GB",
      "gb": 5,
-     "price": 20.75
+     "price": 22.70
     },
     {
      "label": "6GB",
      "gb": 6,
-     "price": 24.9
+     "price": 27.90
     },
     {
      "label": "8GB",
      "gb": 8,
-     "price": 33.2
+     "price": 35.60
     },
     {
      "label": "10GB",
      "gb": 10,
-     "price": 41.5
+     "price": 44.50
     },
     {
      "label": "15GB",
      "gb": 15,
-     "price": 62
+     "price": 65.60
     },
     {
      "label": "20GB",
      "gb": 20,
-     "price": 82
+     "price": 86.20
     },
     {
      "label": "25GB",
      "gb": 25,
-     "price": 102
+     "price": 110.20
     },
     {
      "label": "30GB",
      "gb": 30,
-     "price": 122
+     "price": 127.80
     },
     {
      "label": "40GB",
      "gb": 40,
-     "price": 162
+     "price": 178.30
     },
     {
      "label": "50GB",
      "gb": 50,
-     "price": 202
+     "price": 220
     },
     {
      "label": "100GB",
      "gb": 100,
-     "price": 390
+     "price": 450.0
     }
    ]
   },
@@ -137,37 +137,37 @@ const DEFAULTS={
     {
      "label": "1GB",
      "gb": 1,
-     "price": 4
+     "price": 4.95
     },
     {
      "label": "2GB",
      "gb": 2,
-     "price": 8
+     "price": 8.90
     },
     {
      "label": "3GB",
      "gb": 3,
-     "price": 12
+     "price": 12.80
     },
     {
      "label": "5GB",
      "gb": 5,
-     "price": 19
+     "price": 21.20
     },
     {
      "label": "10GB",
      "gb": 10,
-     "price": 37
+     "price": 40.20
     },
     {
      "label": "15GB",
      "gb": 15,
-     "price": 55
+     "price": 59.80
     },
     {
      "label": "20GB",
      "gb": 20,
-     "price": 73
+     "price": 79.50
     },
     {
      "label": "30GB",
@@ -196,27 +196,27 @@ const DEFAULTS={
     {
      "label": "10GB",
      "gb": 10,
-     "price": 41
+     "price": 41.00
     },
     {
      "label": "15GB",
      "gb": 15,
-     "price": 60
+     "price": 60.00
     },
     {
      "label": "20GB",
      "gb": 20,
-     "price": 80
+     "price": 80.00
     },
     {
      "label": "30GB",
      "gb": 30,
-     "price": 118
+     "price": 118.00
     },
     {
      "label": "50GB",
      "gb": 50,
-     "price": 190
+     "price": 198.00
     },
     {
      "label": "100GB",
@@ -261,3 +261,5 @@ const SMM_PLATFORMS=[
  {id:'twitch',n:'Twitch',k:['twitch'],c:['#9146ff','#5d2bb3'],e:'TV'},
  {id:'soundcloud',n:'SoundCloud',k:['soundcloud'],c:['#ff5500','#b33c00'],e:'☁'}];
 function smmPlatform(t){t=String(t||'').toLowerCase()+' ';const p=SMM_PLATFORMS.find(p=>p.k.some(k=>t.includes(k)));return p?p.id:'other'}
+
+const SMM_LOGO_SVG={"all": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#334155\"/><g fill=\"#fff\"><rect x=\"10\" y=\"10\" width=\"11\" height=\"11\" rx=\"3\"/><rect x=\"27\" y=\"10\" width=\"11\" height=\"11\" rx=\"3\"/><rect x=\"10\" y=\"27\" width=\"11\" height=\"11\" rx=\"3\"/><rect x=\"27\" y=\"27\" width=\"11\" height=\"11\" rx=\"3\"/></g></svg>", "facebook": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><circle cx=\"24\" cy=\"24\" r=\"24\" fill=\"#1877f2\"/><path fill=\"#fff\" d=\"M27 40V27h4l.7-5H27v-3c0-1.4.4-2.4 2.4-2.4H32v-4.4c-.4-.1-1.9-.2-3.6-.2-3.6 0-6 2.2-6 6.2V22h-4v5h4v13z\"/></svg>", "instagram": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><defs><linearGradient id=\"ig\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#fdc468\"/><stop offset=\".35\" stop-color=\"#f5513b\"/><stop offset=\".65\" stop-color=\"#d6249f\"/><stop offset=\"1\" stop-color=\"#5b51d8\"/></linearGradient></defs><rect width=\"48\" height=\"48\" rx=\"13\" fill=\"url(#ig)\"/><rect x=\"12\" y=\"12\" width=\"24\" height=\"24\" rx=\"7\" fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3\"/><circle cx=\"24\" cy=\"24\" r=\"5.6\" fill=\"none\" stroke=\"#fff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"3\"/><circle cx=\"31.4\" cy=\"16.6\" r=\"1.8\" fill=\"#fff\"/></svg>", "youtube": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#fff\"/><rect x=\"4\" y=\"11\" width=\"40\" height=\"26\" rx=\"8\" fill=\"#f00\"/><path fill=\"#fff\" d=\"M20 17.5v13l11-6.5z\"/></svg>", "twitter": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#000\"/><path fill=\"#fff\" transform=\"translate(8 8) scale(1.33)\" d=\"M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z\"/></svg>", "tiktok": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#000\"/><path fill=\"#25f4ee\" transform=\"translate(11 10) scale(1.1)\" d=\"M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z\"/><path fill=\"#fff\" transform=\"translate(10 9) scale(1.1)\" d=\"M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z\"/></svg>", "spotify": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><circle cx=\"24\" cy=\"24\" r=\"24\" fill=\"#1ed760\"/><g fill=\"none\" stroke=\"#000\" stroke-linecap=\"round\"><path d=\"M12.5 19c7.5-2.2 16.5-1.4 23.5 2.6\" stroke-width=\"3.4\"/><path d=\"M14 25.8c6.4-1.7 13.6-1 19 2.1\" stroke-width=\"3\"/><path d=\"M15.4 32.2c5.2-1.2 10.6-.7 15 1.8\" stroke-width=\"2.6\"/></g></svg>", "snapchat": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#fffc00\"/><path fill=\"#fff\" stroke=\"#000\" stroke-width=\"1.8\" stroke-linejoin=\"round\" d=\"M24 11c-4.2 0-7 3-7 7.2 0 1.6.2 2.8.2 3.8-1.2.5-2.8.8-3.8 1.3.5 1.3 1.8 1.7 3.2 1.9-.7 2.3-2.5 3.8-4.6 4.2.4 1.1 2.3 1.4 3.9 1.6.4.8.5 1.7 1.3 1.7 1 0 2.4-.9 4.8-.9s3.8.9 4.8.9c.8 0 .9-.9 1.3-1.7 1.6-.2 3.5-.5 3.9-1.6-2.1-.4-3.9-1.9-4.6-4.2 1.4-.2 2.7-.6 3.2-1.9-1-.5-2.6-.8-3.8-1.3 0-1 .2-2.2.2-3.8 0-4.2-2.8-7.2-7-7.2z\"/></svg>", "linkedin": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#0a66c2\"/><rect x=\"11\" y=\"19\" width=\"5.4\" height=\"17\" fill=\"#fff\"/><circle cx=\"13.7\" cy=\"13.4\" r=\"3.2\" fill=\"#fff\"/><path fill=\"#fff\" d=\"M20.5 19h5.1v2.3c.9-1.6 2.8-2.7 5.4-2.7 5 0 6 3.2 6 7.5V36h-5.4v-8.4c0-2 0-4.5-2.7-4.5s-3.1 2.1-3.1 4.4V36h-5.3z\"/></svg>", "telegram": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><circle cx=\"24\" cy=\"24\" r=\"24\" fill=\"#2aabee\"/><path fill=\"#fff\" d=\"M10.6 23.4 35.8 13.7c1.2-.4 2.3.3 1.9 2.1l-4.3 20.1c-.3 1.4-1.1 1.7-2.3 1.1l-6.4-4.7-3.1 3c-.3.3-.6.6-1.3.6l.5-6.6 12-10.8c.5-.5-.1-.7-.8-.3L14.1 27.5l-6.3-2c-1.4-.4-1.4-1.4.3-2.1z\"/></svg>", "discord": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#5865f2\"/><path fill=\"#fff\" d=\"M34 15.3a24 24 0 0 0-5.7-1.7l-.7 1.4a21 21 0 0 0-6.2 0l-.7-1.4A24 24 0 0 0 15 15.3C11.4 20.6 10.5 25.7 11 30.7c2.1 1.6 4.3 2.6 6.4 3.2l1.6-2.6c-.9-.3-1.8-.7-2.6-1.3l.6-.5c4.9 2.3 10.4 2.3 15.2 0l.6.5c-.8.6-1.7 1-2.6 1.3l1.6 2.6c2.2-.6 4.3-1.6 6.4-3.2.6-5.8-1-10.8-3.2-15.4zM20.2 27.7c-1.3 0-2.3-1.2-2.3-2.6s1-2.6 2.3-2.6 2.3 1.2 2.3 2.6-1 2.6-2.3 2.6zm8.6 0c-1.3 0-2.3-1.2-2.3-2.6s1-2.6 2.3-2.6 2.3 1.2 2.3 2.6-1 2.6-2.3 2.6z\"/></svg>", "twitch": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#9146ff\"/><path fill=\"#fff\" fill-rule=\"evenodd\" d=\"M13 9l-3 6v22h7.5V41h4l4-4h6.5l7-7V9zm22 19-4.5 4.5h-7.2l-4 4v-4H15V12h20z\"/><path fill=\"#fff\" d=\"M30 17.5h-3V26h3zm-8 0h-3V26h3z\"/></svg>", "soundcloud": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#ff5500\"/><g stroke=\"#fff\" stroke-width=\"2.4\" stroke-linecap=\"round\"><path d=\"M10 31v-4M14 33v-8M18 33v-11M22 33v-13\"/></g><path fill=\"#fff\" d=\"M25.5 33V19.8c1.6-1 3.4-1.5 5.2-1.3 3.5.4 5.7 3.1 5.8 6.1 2.8-.5 5.2 1.4 5.2 4 0 2.4-1.8 4.4-4.2 4.4z\"/></svg>", "other": "<svg viewBox=\"0 0 48 48\" width=\"100%\" height=\"100%\" aria-hidden=\"true\"><rect width=\"48\" height=\"48\" rx=\"12\" fill=\"#7c3aed\"/><path fill=\"#fff\" d=\"M24 10l3.2 8.8L36 22l-8.8 3.2L24 34l-3.2-8.8L12 22l8.8-3.2z\"/></svg>"};

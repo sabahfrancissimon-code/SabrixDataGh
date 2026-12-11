@@ -16,6 +16,7 @@
   gtag('config', 'G-XE0KCL70TH');
 </script>
 
+
 <style>
 /* ============================================================
    SABRIX DATA HUB — WHITE + ORANGE THEME
@@ -386,6 +387,38 @@ button:active .ic,a:active .ic{transform:scale(.92)}
 .soc a:hover{transform:translateY(-3px) scale(1.06);color:#ec4899}
 .net,.svc{will-change:auto}
 #nets{min-height:230px}#svcs{min-height:230px}
+
+/* ===== SOCIAL BOOST ===== */
+.boost-head{margin:6px 0 16px}.boost-head h1{font-size:1.6rem;letter-spacing:-.03em;background:linear-gradient(110deg,#7c3aed,#ec4899,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.boost-head p{color:var(--mut)}
+.plat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media(min-width:700px){.plat-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.plat{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:18px;background:var(--card);border:2px solid var(--bd);color:var(--tx);font-weight:700;font-size:.78rem;transition:transform .2s,border-color .2s,box-shadow .2s;animation:fadeUp .4s both}
+.plat i{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;font-style:normal;font-weight:800;font-size:1rem;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 8px 18px -8px var(--g2)}
+.plat:hover{transform:translateY(-3px)}.plat.on{border-color:var(--g1);box-shadow:0 10px 24px -12px var(--g1)}
+.sv-list{display:grid;gap:10px;margin-bottom:16px}
+.sv{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--bd);color:var(--tx);transition:transform .15s,border-color .15s}
+.sv:hover{transform:translateY(-2px);border-color:var(--pri)}.sv.on{border-color:var(--pri);background:var(--soft)}
+.sv b{font-size:.92rem;grid-column:1}.sv small{color:var(--mut);grid-column:1}.sv span{grid-row:1/3;grid-column:2;align-self:center;font-weight:800;color:var(--pri-d)}.sv em{font-style:normal;font-weight:600;font-size:.7rem;color:var(--mut)}
+.boost-form{display:grid;gap:8px}.boost-form small{color:var(--mut)}
+.bf-price{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:14px;background:var(--soft);font-weight:700}.bf-price strong{font-size:1.4rem;color:var(--pri-d)}
+
+/* ===== BOOST PAGE (panel style) + MY ORDERS ===== */
+.bh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}.bh small{color:var(--mut)}
+.plat2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:760px){.plat2-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.plat2{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card);border:2px solid var(--bd);color:var(--tx);font-weight:700;text-align:left;transition:transform .18s,border-color .18s,box-shadow .18s}
+.plat2:hover{transform:translateY(-2px);border-color:var(--pri)}.plat2.on{border-color:var(--pri);background:var(--soft);box-shadow:0 10px 22px -14px var(--pri)}
+.plat2 .pl{flex:none;width:34px;height:34px;display:block}.plat2 .pl img{width:100%;height:100%;object-fit:contain;border-radius:9px}
+.boost-form select{width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit}
+.ov{padding:14px;border-radius:16px;background:var(--soft);border:1px solid var(--bd)}.ov:empty{display:none}
+.ovg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}.ovg small{display:block;color:var(--mut)}.ovg strong{font-size:1rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{padding:8px 16px;border-radius:12px;background:var(--card);border:1px solid var(--bd);color:var(--tx);font-weight:700}
+#bfPrice{font-size:1.3rem;font-weight:800;color:var(--pri-d)}
+.mo{margin-top:12px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh-sm);display:grid;gap:8px}
+.mo-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.mo-top b{font-size:.98rem}.mo small{color:var(--mut)}
+.mo code{font-weight:800;letter-spacing:.05em;user-select:all}.mo-kv{display:flex;justify-content:space-between;gap:10px;font-size:.86rem}
+.mo-btn{justify-self:start;padding:8px 14px;border-radius:12px;background:var(--soft);border:1px solid var(--bd);color:var(--pri-d);font-weight:700}
 /* ===== SERVICES + HOME POLISH ===== */
 .vbox{margin:16px auto 4px;padding:16px;border-radius:18px;background:linear-gradient(135deg,var(--soft),var(--soft2));border:1px dashed var(--pri);text-align:left;display:grid;gap:8px}
 .vbox code{font-size:1.1rem;font-weight:800;letter-spacing:.06em;user-select:all;margin-left:6px}
@@ -462,7 +495,7 @@ button:active .ic,a:active .ic{transform:scale(.92)}
 <div class="home-account-shortcuts" aria-label="Account shortcuts">
 <button class="home-shortcut" onclick="show(user?'wallet':'auth')"><span class="shortcut-icon wallet-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.2"/></svg></span><span><b>My Wallet</b><small>Balance & top up</small></span><i>›</i></button>
 <button class="home-shortcut" onclick="show(user?'transactions':'auth')"><span class="shortcut-icon transaction-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M4 8h14"/><path d="m15 5 3 3-3 3"/><path d="M20 16H6"/><path d="m9 13-3 3 3 3"/></svg></span><span><b>Transactions</b><small>Payment history</small></span><i>›</i></button>
-<button class="home-shortcut" onclick="show(user?'orders':'auth')"><span class="shortcut-icon purchase-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg></span><span><b>My Purchases</b><small>Your data orders</small></span><i>›</i></button>
+<button class="home-shortcut" onclick="show('my')"><span class="shortcut-icon purchase-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg></span><span><b>My Orders</b><small>All your purchases</small></span><i>›</i></button>
 <button class="home-shortcut" onclick="show('track')"><span class="shortcut-icon track-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><b>Track Order</b><small>Check delivery</small></span><i>›</i></button>
 </div>
 <div class="home-section-head"><h2>Choose your network</h2><p>Select a network to view available bundles</p></div>
@@ -473,6 +506,25 @@ button:active .ic,a:active .ic{transform:scale(.92)}
 <div class="how"><div class="how-step"><i>1</i><div><b>Pick a product</b><span>Data, voucher, Netflix or number</span></div></div><div class="how-step"><i>2</i><div><b>Pay securely</b><span>Mobile Money or Sabrix Wallet</span></div></div><div class="how-step"><i>3</i><div><b>Get it fast</b><span>Track your order any time</span></div></div></div>
 <div class="trust"><span>✓ Secure payments</span><span>✓ Fast delivery</span><span>✓ Real human support</span></div>
 </section>
+<section id="v-boost" class="hide"><button class="back-link" onclick="show('home')">← Home</button>
+<div class="boost-head"><h1>Social Media Boost</h1><p>Followers, likes, views and more for every platform.</p></div>
+<div class="card"><div class="bh"><b>Choose a platform</b><small>Select a category</small></div><div class="plat2-grid" id="platGrid"></div></div>
+<div class="card boost-form"><h2>New Order</h2>
+<input id="bfSearch" type="search" placeholder="🔍 Search services" oninput="fillCat()" autocomplete="off">
+<label for="bfCat">Category</label><select id="bfCat" onchange="fillSvc()"></select>
+<label for="bfSvc">Service</label><select id="bfSvc" onchange="chooseSvc()"></select>
+<div class="ov" id="bfOv"></div>
+<label for="bfLink">Link</label><input id="bfLink" placeholder="https://" inputmode="url" autocomplete="off"><small id="bfHint" class="field-hint"></small>
+<label for="bfQty">Quantity</label><input id="bfQty" type="number" inputmode="numeric" oninput="bfUpdate()" autocomplete="off">
+<div class="chips"><button type="button" onclick="bfQuick('min')">Min</button><button type="button" onclick="bfQuick(1000)">1K</button><button type="button" onclick="bfQuick(5000)">5K</button><button type="button" onclick="bfQuick(10000)">10K</button></div>
+<small id="bfRange" class="field-hint"></small>
+<label for="bfPrice">Charge</label><input id="bfPrice" readonly>
+<small class="field-hint">Your account must be public. Delivery can take a few minutes to a few hours. Drops on social platforms are outside our control.</small>
+<button id="bfGo" type="button" onclick="bfGo()">Continue →</button></div></section>
+<section id="v-my" class="hide account-page"><button class="back-link" onclick="show('home')">← Home</button>
+<div class="page-heading"><p class="eyebrow">MY ORDERS</p><h1>All your orders</h1><p class="s">Data bundles, WAEC vouchers, virtual numbers and boosts. Works with or without an account.</p></div>
+<div class="card"><input id="myQ" placeholder="Find by phone number or tracking ID" autocomplete="off"><button type="button" onclick="myFind()">Search</button></div>
+<div id="myList"></div></section>
 <section id="v-service" class="hide"><button class="back-link" onclick="show('home')">← Home</button>
 <div class="card svc-page" id="svcPage"></div></section>
 <section id="v-buy" class="hide buy-page">
@@ -511,6 +563,7 @@ button:active .ic,a:active .ic{transform:scale(.92)}
   <div class="done-status"><span class="pill pe" id="donePill">Confirming payment…</span></div>
   <div class="done-alert hide" id="doneAlert" role="alert"></div>
   <div class="vbox hide" id="nBox"><b>Your virtual number</b><div>Number <code id="nPhone"></code></div><div>SMS code <code id="nCode">waiting…</code></div><button type="button" class="ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText($('nPhone').textContent);this.textContent='Copied ✓'">Copy number</button><small id="nHint">Use this number now to request your verification code. The code appears here by itself (up to 20 minutes). If none arrives, the order is cancelled and refunded.</small></div>
+  <div class="vbox hide" id="bBox"><b>Boost progress</b><div>Status <code id="bStat"></code></div><div>Remaining <code id="bRem"></code></div></div>
   <div class="vbox hide" id="vBox"><b>Your voucher</b><div>PIN <code id="vPin"></code></div><div>Serial <code id="vSerial"></code></div><button type="button" class="ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText(($('vPin').textContent+' '+$('vSerial').textContent).trim());this.textContent='Copied ✓'">Copy</button><small>Check results at ghana.waecdirect.org (WASSCE) or eresults.waecgh.org (BECE). Keep this safe.</small></div>
   <div class="done-summary">
     <div class="row"><span>Bundle</span><b id="doneItem">—</b></div>
