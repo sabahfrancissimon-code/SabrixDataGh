@@ -82,8 +82,9 @@ function applyS(){
  document.querySelectorAll('.lg-email').forEach(e=>e.textContent=S.email||'');
  document.querySelectorAll('.lg-phone').forEach(e=>e.textContent=S.phone||'');
  document.querySelectorAll('.lg-wa').forEach(e=>e.textContent=wl)}
-applyS();db.collection('settings').doc('site').get().then(d=>{if(d.exists){S=mergeS(d.data());applyS()}}).catch(()=>{});
-function pick(id){resetOrder();cat=C(id);item=null;gaEvent('select_item',{item_list_name:cat.name});$('bn').textContent=cat.name;$('bp').textContent='Choose your preferred data size.';
+applyS();let pricesReady=false;setTimeout(()=>{pricesReady=true},8000);
+db.collection('settings').doc('site').get({source:'server'}).catch(()=>db.collection('settings').doc('site').get()).then(d=>{if(d&&d.exists){S=mergeS(d.data());applyS()}pricesReady=true}).catch(()=>{pricesReady=true});
+function pick(id){if(!pricesReady&&id!=='smm')return toast('Loading the latest prices… please tap again in a moment');resetOrder();cat=C(id);item=null;gaEvent('select_item',{item_list_name:cat.name});$('bn').textContent=cat.name;$('bp').textContent='Choose your preferred data size.';
  const image=$('buyImg'),initial=$('buyInitial');if(cat.img){image.src=cat.img;image.alt=cat.name+' logo';image.hidden=false;initial.hidden=true}else{image.hidden=true;initial.hidden=false;initial.textContent=(cat.name||'S').charAt(0).toUpperCase()}
  $('summaryNetwork').textContent=(cat.name||'S').charAt(0).toUpperCase();$('summaryName').textContent='Choose a data size';$('summaryPrice').textContent='GH₵0.00';$('summarySubtotal').textContent='GH₵0.00';$('summaryTotal').textContent='GH₵0.00';
  const prices=(cat.items||[]).map(x=>+x.price).filter(p=>p>0);$('priceRange').textContent=prices.length?'GH₵'+Math.min(...prices).toFixed(2)+' – GH₵'+Math.max(...prices).toFixed(2):'';
@@ -106,12 +107,17 @@ async function newOrder(method){const b=$('ben').value.trim(),by=$('byr').value.
   orderCreated=true;
  }
  return orderRef.id}
+async function precheck(id){
+ let q;try{q=await callPublic('precheck',{orderId:id})}catch(e){resetOrder();const m=(e&&e.message)||'Could not confirm availability. Please try again.';$('walletNotice').textContent=m;toast(m);return null}
+ if(Math.abs(q.price-+item.price)>0.004){item.price=q.price;refreshSummary();toast('The price was updated to GH₵'+(+q.price).toFixed(2)+'. Please check it and tap pay again.');return null}
+ return q}
 $('payBtn').onclick=async()=>{
  if(payBusy)return;setPayBusy(true);
  try{
   const id=await newOrder('paystack');if(!id)return;
+  const q=await precheck(id);if(!q)return;
   let paid=false;await loadPaystack();
-  PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user?user.email:($('em').value||$('ben').value+'@subrexdatahub.com'),amount:Math.round(total()*100),currency:'GHS',ref:id,channels:['mobile_money'],metadata:{orderId:id},
+  PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user?user.email:($('em').value||$('ben').value+'@subrexdatahub.com'),amount:Math.round((q.total||total())*100),currency:'GHS',ref:id,channels:['mobile_money'],metadata:{orderId:id},
    callback:r=>{paid=true;addPending('o',id);resetOrder();showConfirmation(id,'paystack');
     callPublic('verifyAndDeliver',{reference:r.reference,orderId:id}).then(()=>removePending('o',id)).catch(e=>showDoneAlert('We received your payment but could not confirm it just yet ('+e.message+'). Keep your tracking ID. Your order will complete automatically as soon as your internet connection is back.'))},
    onClose:()=>{if(!paid){resetOrder();toast('Payment cancelled')}}}).openIframe();
@@ -127,6 +133,7 @@ $('walBtn').onclick=async()=>{
  let id;
  try{id=await newOrder('wallet')}catch(e){setPayBusy(false);return toast((e&&e.message)||'Could not create your order. Please try again.')}
  if(!id){setPayBusy(false);return}
+ if(!(await precheck(id))){setPayBusy(false);return}
  showConfirmation(id,'wallet');
  try{
   await fn.httpsCallable('walletBuy')({orderId:id});
