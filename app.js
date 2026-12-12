@@ -103,7 +103,7 @@ async function newOrder(method){const b=$('ben').value.trim(),by=$('byr').value.
  const sig=[cat.id,item.label,item.smmLink||'',b,by,$('em').value,method,user?user.uid:''].join('|');
  if(!orderRef||orderSig!==sig){orderRef=db.collection('orders').doc();orderSig=sig;orderCreated=false}
  if(!orderCreated){
-  await orderRef.set({id:orderRef.id,uid:user?user.uid:null,network:cat.id,netName:cat.name,kind:cat.svc?'service':'data',...(cat.smm?{smmService:item.smmService,smmQty:item.smmQty,smmLink:item.smmLink}:{}),label:item.label,gb:item.gb||0,price:+item.price,phone:b,buyerPhone:by,email:$('em').value||(b+'@subrexdatahub.com'),method,status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()});
+  await orderRef.set({id:orderRef.id,uid:user?user.uid:null,network:cat.id,netName:cat.name,kind:cat.svc?'service':'data',...(cat.smm?{smmService:item.smmService,smmQty:item.smmQty,smmLink:item.smmLink}:{}),label:item.label,gb:item.gb||0,price:+item.price,phone:b,buyerPhone:by,email:$('em').value||(b+'@sabrixdata.com'),method,status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()});
   orderCreated=true;
  }
  return orderRef.id}
@@ -117,7 +117,7 @@ $('payBtn').onclick=async()=>{
   const id=await newOrder('paystack');if(!id)return;
   const q=await precheck(id);if(!q)return;
   let paid=false;await loadPaystack();
-  PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user?user.email:($('em').value||$('ben').value+'@subrexdatahub.com'),amount:Math.round((q.total||total())*100),currency:'GHS',ref:id,channels:['mobile_money'],metadata:{orderId:id},
+  PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user?user.email:($('em').value||$('ben').value+'@sabrixdata.com'),amount:Math.round((q.total||total())*100),currency:'GHS',ref:id,channels:['mobile_money'],metadata:{orderId:id},
    callback:r=>{paid=true;addPending('o',id);resetOrder();showConfirmation(id,'paystack');
     callPublic('verifyAndDeliver',{reference:r.reference,orderId:id}).then(()=>removePending('o',id)).catch(e=>showDoneAlert('We received your payment but could not confirm it just yet ('+e.message+'). Keep your tracking ID. Your order will complete automatically as soon as your internet connection is back.'))},
    onClose:()=>{if(!paid){resetOrder();toast('Payment cancelled')}}}).openIframe();
