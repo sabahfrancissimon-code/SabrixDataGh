@@ -244,7 +244,9 @@ async function submitAuth(){
   }else{
    await auth.signInWithEmailAndPassword(email,pass);
   }
- }catch(e){toast(authError(e))}
+  user=auth.currentUser||user;show('home');
+  setTimeout(()=>{if(!auth.currentUser)toast('Sign-in worked but your browser did not keep you signed in. Turn off private browsing or strict tracking protection for this site, then try again.')},2500);
+ }catch(e){console.error('Auth error',e&&e.code,e&&e.message);toast(authError(e)+(e&&e.code?' ('+e.code+')':''))}
  finally{btn.disabled=false;btn.textContent=label}
 }
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();submitAuth()});
