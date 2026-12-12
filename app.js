@@ -72,7 +72,7 @@ function applyS(){
  const lg=`<img src="${esc(S.logo||'img/logo-96.png')}" alt="" onerror="this.style.display='none'">`+`<span>${esc(S.name)}</span>`;$('lg').innerHTML=lg;$('flg').innerHTML=lg;
  $('hT').textContent=S.heroTitle;$('hS').textContent=S.heroSub;$('fab').textContent=S.about;$('fn').textContent=S.name;
  $('nets').innerHTML=S.categories.filter(c=>c.enabled!==false).map(c=>`<div class="net" onclick="pick('${esc(c.id)}')"><div class="net-media">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)} logo" loading="lazy" decoding="async">`:`<div class="ph">${esc(c.name[0])}</div>`}</div><span>${esc(c.name)}</span><small class="net-caption">Choose network</small></div>`).join('');
- renderSvcs();
+ renderSvcs();renderQB();
  $('soc').innerHTML=(S.socials||[]).map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.n)}</a>`).join('');
  const wa=`https://wa.me/${S.whatsapp}?text=Hello%20admin,%20I%20need%20help%20with%20my%20order`;$('wa').href=wa;$('fwa').href=wa;
  $('fmail').textContent='✉️ '+S.email;$('fmail').href='mailto:'+S.email;$('fph').textContent='📞 '+S.phone;$('fph').href='tel:'+S.phone;
@@ -82,8 +82,8 @@ function applyS(){
  document.querySelectorAll('.lg-email').forEach(e=>e.textContent=S.email||'');
  document.querySelectorAll('.lg-phone').forEach(e=>e.textContent=S.phone||'');
  document.querySelectorAll('.lg-wa').forEach(e=>e.textContent=wl)}
-applyS();let pricesReady=false;setTimeout(()=>{pricesReady=true},8000);
-db.collection('settings').doc('site').get({source:'server'}).catch(()=>db.collection('settings').doc('site').get()).then(d=>{if(d&&d.exists){S=mergeS(d.data());applyS()}pricesReady=true}).catch(()=>{pricesReady=true});
+let qbNet=null,qbItem=null,pricesReady=false;applyS();setTimeout(()=>{pricesReady=true;renderQB()},8000);
+db.collection('settings').doc('site').get({source:'server'}).catch(()=>db.collection('settings').doc('site').get()).then(d=>{if(d&&d.exists){S=mergeS(d.data());applyS()}pricesReady=true;renderQB()}).catch(()=>{pricesReady=true;renderQB()});
 function pick(id){if(!pricesReady&&id!=='smm')return toast('Loading the latest prices… please tap again in a moment');resetOrder();cat=C(id);item=null;gaEvent('select_item',{item_list_name:cat.name});$('bn').textContent=cat.name;$('bp').textContent='Choose your preferred data size.';
  const image=$('buyImg'),initial=$('buyInitial');if(cat.img){image.src=cat.img;image.alt=cat.name+' logo';image.hidden=false;initial.hidden=true}else{image.hidden=true;initial.hidden=false;initial.textContent=(cat.name||'S').charAt(0).toUpperCase()}
  $('summaryNetwork').textContent=(cat.name||'S').charAt(0).toUpperCase();$('summaryName').textContent='Choose a data size';$('summaryPrice').textContent='GH₵0.00';$('summarySubtotal').textContent='GH₵0.00';$('summaryTotal').textContent='GH₵0.00';
@@ -103,7 +103,7 @@ async function newOrder(method){const b=$('ben').value.trim(),by=$('byr').value.
  const sig=[cat.id,item.label,item.smmLink||'',b,by,$('em').value,method,user?user.uid:''].join('|');
  if(!orderRef||orderSig!==sig){orderRef=db.collection('orders').doc();orderSig=sig;orderCreated=false}
  if(!orderCreated){
-  await orderRef.set({id:orderRef.id,uid:user?user.uid:null,network:cat.id,netName:cat.name,kind:cat.svc?'service':'data',...(cat.smm?{smmService:item.smmService,smmQty:item.smmQty,smmLink:item.smmLink}:{}),label:item.label,gb:item.gb||0,price:+item.price,phone:b,buyerPhone:by,email:$('em').value||(b+'@sabrixdata.com'),method,status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()});
+  await orderRef.set({id:orderRef.id,uid:user?user.uid:null,network:cat.id,netName:cat.name,kind:cat.svc?'service':'data',...(cat.smm?{smmService:item.smmService,smmQty:item.smmQty,smmLink:item.smmLink}:{}),label:item.label,gb:item.gb||0,price:+item.price,phone:b,buyerPhone:by,email:$('em').value||(b+'@subrexdatahub.com'),method,status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()});
   orderCreated=true;
  }
  return orderRef.id}
@@ -117,7 +117,7 @@ $('payBtn').onclick=async()=>{
   const id=await newOrder('paystack');if(!id)return;
   const q=await precheck(id);if(!q)return;
   let paid=false;await loadPaystack();
-  PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user?user.email:($('em').value||$('ben').value+'@sabrixdata.com'),amount:Math.round((q.total||total())*100),currency:'GHS',ref:id,channels:['mobile_money'],metadata:{orderId:id},
+  PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user?user.email:($('em').value||$('ben').value+'@subrexdatahub.com'),amount:Math.round((q.total||total())*100),currency:'GHS',ref:id,channels:['mobile_money'],metadata:{orderId:id},
    callback:r=>{paid=true;addPending('o',id);resetOrder();showConfirmation(id,'paystack');
     callPublic('verifyAndDeliver',{reference:r.reference,orderId:id}).then(()=>removePending('o',id)).catch(e=>showDoneAlert('We received your payment but could not confirm it just yet ('+e.message+'). Keep your tracking ID. Your order will complete automatically as soon as your internet connection is back.'))},
    onClose:()=>{if(!paid){resetOrder();toast('Payment cancelled')}}}).openIframe();
@@ -154,6 +154,15 @@ const DONE={
 const gaEvent=(n,p)=>{try{window.gtag&&window.gtag('event',n,p||{})}catch(e){}};
 function initGA(){const id=typeof GA_MEASUREMENT_ID!=='undefined'?GA_MEASUREMENT_ID:'';if(!/^G-[A-Z0-9]+$/i.test(id))return;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag('js',new Date());window.gtag('config',id);const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(s)}
 window.addEventListener('load',()=>setTimeout(initGA,2000));
+/* quick buy (hero) */
+function renderQB(){const cats=(S.categories||[]).filter(c=>c.enabled!==false);if(!cats.length)return;if(!qbNet||!cats.find(c=>c.id===qbNet))qbNet=cats[0].id;
+ $('qbNets').innerHTML=cats.map(c=>`<button type="button" class="qb-net ${c.id===qbNet?'on':''}" data-id="${esc(c.id)}" onclick="qbPick(this.dataset.id)">${c.img?`<img src="${esc(c.img)}" alt="" width="30" height="30" loading="lazy" decoding="async">`:''}<span>${esc(c.name)}</span></button>`).join('');
+ const c=cats.find(x=>x.id===qbNet),items=((c&&c.items)||[]).slice(0,6);if(!qbItem||!items.find(i=>i.label===qbItem))qbItem=items[0]&&items[0].label;
+ $('qbSizes').innerHTML=items.map(i=>`<button type="button" class="qb-sz ${i.label===qbItem?'on':''}" data-l="${esc(i.label)}" onclick="qbSize(this.dataset.l)">${esc(i.label)}</button>`).join('');
+ const it=items.find(i=>i.label===qbItem);$('qbPrice').textContent=it&&typeof pricesReady!=='undefined'&&pricesReady?'GH₵'+(+it.price).toFixed(2):'…'}
+function qbPick(id){qbNet=id;qbItem=null;renderQB()}
+function qbSize(l){qbItem=l;renderQB()}
+$('qbGo').onclick=()=>{if(!qbNet||!qbItem)return;pick(qbNet);if(!cat||!cat.items)return;const i=cat.items.findIndex(x=>x.label===qbItem),el=document.querySelectorAll('#sizes .sz')[i];if(el)sel(el,i)};
 let psP=null;
 function loadPaystack(){if(window.PaystackPop)return Promise.resolve();return psP||(psP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://js.paystack.co/v1/inline.js';s.onload=res;s.onerror=()=>{psP=null;rej(new Error('Could not load the payment window. Check your connection.'))};document.head.appendChild(s)}))}
 window.addEventListener('load',()=>setTimeout(()=>loadPaystack().catch(()=>{}),3500));
