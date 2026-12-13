@@ -213,8 +213,8 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const WORKER='https://sabrix-api.tidev66.workers.dev';
 let S,T='dash',U=[],O=[],W=[],CAMP=[],AUD=null,PB=null,WERR='',MERR='',RANGE=14,OF='all',WF='attn',CMORE=100;
 const LOAD={};
-const TITLES={boost:'Social Boost',svc:'Services',dash:'Dashboard',ord:'Orders',cust:'Customers',wd:'Withdrawals',msg:'Messages',prod:'Products',brand:'Branding & Footer',set:'Settings'};
-const NAV=[['dash','Dashboard','grid'],['ord','Orders','bag'],['cust','Customers','users'],['wd','Withdrawals','send'],['msg','Messages','chat'],['prod','Products','box'],['svc','Services','bag'],['boost','Social Boost','send'],['brand','Branding & Footer','palette'],['set','Settings','gear']];
+const TITLES={ag:'Agents',boost:'Social Boost',svc:'Services',dash:'Dashboard',ord:'Orders',cust:'Customers',wd:'Withdrawals',msg:'Messages',prod:'Products',brand:'Branding & Footer',set:'Settings'};
+const NAV=[['dash','Dashboard','grid'],['ord','Orders','bag'],['cust','Customers','users'],['wd','Withdrawals','send'],['msg','Messages','chat'],['prod','Products','box'],['svc','Services','bag'],['boost','Social Boost','send'],['ag','Agents','users'],['brand','Branding & Footer','palette'],['set','Settings','gear']];
 const P={
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  bag:'<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/>',
@@ -310,7 +310,7 @@ async function loadPB(){try{const r=await api('adminProviderBalance');PB=r.balan
 function badge(){const n=W.filter(w=>w.status==='review'||w.status==='processing').length,b=$('wdBadge');if(b){b.textContent=n;b.classList.toggle('hide',!n)}}
 async function loadW(){try{const r=await api('adminWithdrawals');W=r.withdrawals||[];WERR=''}catch(e){W=[];WERR=e.message}badge()}
 async function loadMsg(){try{const[a,c]=await Promise.all([api('adminAudience'),api('adminCampaigns')]);AUD=a.counts;CAMP=c.campaigns||[];MERR=''}catch(e){AUD=null;CAMP=[];MERR=e.message}}
-function need(k){if(LOAD[k])return LOAD[k];const p=k==='core'?loadCore():k==='pb'?loadPB():k==='wd'?loadW():loadMsg();LOAD[k]=p;p.catch(()=>{delete LOAD[k]});return p}
+function need(k){if(LOAD[k])return LOAD[k];const p=k==='core'?loadCore():k==='pb'?loadPB():k==='ag'?loadAg():k==='wd'?loadW():loadMsg();LOAD[k]=p;p.catch(()=>{delete LOAD[k]});return p}
 function refreshAll(){Object.keys(LOAD).forEach(k=>delete LOAD[k]);render()}
 
 async function render(){
@@ -320,11 +320,12 @@ async function render(){
  try{
   if(t==='dash')await Promise.all([need('core'),need('pb'),need('wd')]);
   else if(t==='ord'||t==='cust')await need('core');
+  else if(t==='ag')await Promise.all([need('core'),need('ag')]);
   else if(t==='wd')await need('wd');
   else if(t==='msg')await need('msg');
   if(T!==t)return;
-  $('body').innerHTML={dash:dashv,ord:ordv,cust:custv,wd:wdv,msg:msgv}[t]();
-  if(t==='ord')drawO();if(t==='cust')drawC();if(t==='msg')msgUpdate();
+  $('body').innerHTML={dash:dashv,ord:ordv,cust:custv,wd:wdv,msg:msgv,ag:agv}[t]();
+  if(t==='ord')drawO();if(t==='cust')drawC();if(t==='ag')drawAg();if(t==='msg')msgUpdate();
  }catch(e){$('body').innerHTML='<div class="card"><div class="empty">Could not load: '+esc(e.message)+'</div></div>'}
 }
 
@@ -539,12 +540,36 @@ function renderSmmLoad(){const b=$('smmLoad');if(!b||!SMMLIST.length)return;cons
 b.innerHTML=`<p class="sub">${SMMLIST.length} services loaded${SMMBAL?' · panel balance '+esc(SMMBAL)+(+S.smm.usdRate>0&&parseFloat(SMMBAL)>=0?' (≈ GH₵'+(parseFloat(SMMBAL)*(+S.smm.usdRate)).toFixed(2)+')':''):''}</p><div class="r"><input id="smmQ" placeholder="Search e.g. followers" value="${esc(SMMQ)}" oninput="SMMQ=this.value;renderSmmLoad();document.getElementById('smmQ').focus()"><select onchange="SMMP=this.value;renderSmmLoad()"><option value="">All platforms</option>${SMM_PLATFORMS.map(p=>`<option value="${p.id}" ${SMMP===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div>`+rows.map(x=>`<div class="r"><small style="flex:1">${esc(x.category)} · ${esc(x.name)}<br>cost ${cedi(x.rate)}/1000 · ${x.min}–${x.max}</small>${have.has(String(x.id))?'<small>Added</small>':`<button class="g sm" type="button" onclick="addSmm('${esc(x.id)}')">Add</button>`}</div>`).join('')}
 async function rmSmm(i){S.smm.items.splice(i,1);await save();render()}
 function addSmm(id){const x=SMMLIST.find(y=>String(y.id)===String(id));if(!x||S.smm.items.some(y=>String(y.id)===String(id)))return;if(S.smm.items.length>=200)return toast('Maximum 200 services',1);S.smm.items.push({id:String(x.id),name:x.name.slice(0,90),category:x.category.slice(0,80),platform:smmPlatform(x.category+' '+x.name),rate:x.rate,min:x.min,max:x.max,refill:!!x.refill,on:true});save();renderSmmLoad();const c=document.querySelector('#body .card:last-child h3');if(c)c.textContent='2. Services you sell ('+S.smm.items.length+') — tap Save'}
+
+/* ---------- agents (manual approval) ---------- */
+let AG=[],AGQ='',AGF='all';
+async function loadAg(){const r=await api('adminAgents');AG=r.agents||[]}
+const AGL={applied:['Registered','#6a6490'],paid_claimed:['Says paid: check your phone','#b8860b'],approved:['Approved','#12a76b'],rejected:['Rejected','#d92d20'],suspended:['Suspended','#d92d20']};
+const agd=x=>x?new Date(x).toLocaleString():'—';
+const agpill=s=>{const l=AGL[s]||[s,'#6a6490'];return`<span style="display:inline-block;padding:4px 10px;border-radius:99px;background:${l[1]}22;color:${l[1]};font-weight:700;font-size:.78rem">${esc(l[0])}</span>`};
+function agv(){const c=s=>AG.filter(a=>a.status===s).length,fee=+S.agentFee||50;
+ return`<div class="kpis">${kpi('users',c('approved'),'Active agents')}${kpi('clock',c('paid_claimed'),'Waiting for your approval')}${kpi('user',c('applied'),'Registered, not paid')}${kpi('wallet',m2(c('approved')*fee),'Agent fees (approved)')}</div>
+ <div class="card"><h3>Add an agent yourself</h3><p class="sub">The person must already have an account on the site. They become an agent at once, without paying online.</p><div class="cols2"><div><label>Their account email</label><input id="aae"></div><div><label>Full name</label><input id="aan"></div></div><div class="cols2"><div><label>Phone</label><input id="aap" placeholder="0241234567"></div><div><label>Username</label><input id="aau"></div></div><label>Gender</label><select id="aag"><option value="male">Male</option><option value="female">Female</option></select><div style="margin-top:12px"><button type="button" onclick="addAg()">Add agent</button></div></div>
+ <div class="card"><div class="card-head"><div><h3>All agents</h3><p class="sub">Open Details to see an agent's orders and sales</p></div><input id="agq" placeholder="Search name, username, code, phone" oninput="AGQ=this.value;drawAg()" style="max-width:300px"></div>
+ <div class="r" style="flex-wrap:wrap">${[['all','All'],['paid_claimed','Waiting approval'],['applied','Registered'],['approved','Approved'],['rejected','Rejected']].map(([k,l])=>`<button type="button" class="${AGF===k?'':'g'} sm" onclick="AGF='${k}';drawAg()">${l}</button>`).join('')}</div><div class="tw" id="agl"></div></div><div id="agModal"></div>`}
+function drawAg(){const q=AGQ.toLowerCase(),l=AG.filter(a=>(AGF==='all'||a.status===AGF)&&(!q||(a.fullName+' '+a.username+' '+a.code+' '+a.phone+' '+(a.email||'')).toLowerCase().includes(q))).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+ $('agl').innerHTML=l.length?`<table><thead><tr><th>Agent</th><th>Code</th><th>Status</th><th>Registered</th><th></th></tr></thead><tbody>${l.map(a=>`<tr><td><b>${esc(a.fullName)}</b> <span class="s">@${esc(a.username)}</span><br><span class="s">${esc(a.phone)} · ${esc(a.email||'')}</span></td><td><b>${esc(a.code)}</b></td><td>${agpill(a.status)}</td><td><span class="s">${esc(agd(a.created))}</span></td><td style="white-space:nowrap"><button class="g sm" type="button" onclick="showAg('${esc(a.uid)}')">Details</button> ${a.status==='applied'||a.status==='paid_claimed'?`<button class="sm" type="button" onclick="approveAg('${esc(a.uid)}')">Approve</button> <button class="d sm" type="button" onclick="setAg('${esc(a.uid)}','rejected')">Reject</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No agents found</div>'}
+async function approveAg(uid){const a=AG.find(x=>x.uid===uid);if(!a||!confirm('Approve '+a.fullName+'?\n\nOnly approve after you have received GH₵'+(+S.agentFee||50)+' with the code '+a.code+' on your phone.'))return;try{await api('adminAgentApprove',{uid});toast('Agent approved');refreshAll()}catch(e){toast(e.message,1)}}
+async function setAg(uid,status){const a=AG.find(x=>x.uid===uid);if(!a||!confirm((status==='rejected'?'Reject ':'Change ')+a.fullName+'? Their agent access will be switched off.'))return;try{await api('adminAgentSet',{uid,status});toast('Updated');refreshAll()}catch(e){toast(e.message,1)}}
+async function addAg(){const g=i=>$(i).value.trim();try{await api('adminAgentAdd',{email:g('aae'),fullName:g('aan'),phone:g('aap'),username:g('aau'),gender:g('aag')});toast('Agent added');refreshAll()}catch(e){toast(e.message,1)}}
+function showAg(uid){const a=AG.find(x=>x.uid===uid);if(!a)return;const os=O.filter(o=>o.uid===uid),by=s=>os.filter(o=>o.status===s),sum=l=>l.reduce((t,o)=>t+(+o.price||0),0),u=U.find(x=>x.id===uid)||{};
+ const tile=(l,v)=>`<div class="kpi" style="padding:12px"><div class="v" style="font-size:1.3rem;font-weight:800">${v}</div><div class="s">${l}</div></div>`;
+ $('agModal').innerHTML=`<div style="position:fixed;inset:0;background:rgba(10,7,32,.6);z-index:50;display:grid;place-items:center;padding:14px" onclick="if(event.target===this)$('agModal').innerHTML=''"><div class="card" style="max-width:720px;width:100%;max-height:90vh;overflow:auto"><div class="card-head"><div><h3>${esc(a.fullName)} <span class="s">@${esc(a.username)}</span></h3><p class="sub">${agpill(a.status)} · Code <b>${esc(a.code)}</b></p></div><button class="g sm" type="button" onclick="$('agModal').innerHTML=''">Close</button></div>
+ <div class="cols2"><div><span class="s">Phone</span><br><b>${esc(a.phone)}</b></div><div><span class="s">Email</span><br><b>${esc(a.email||'—')}</b></div><div><span class="s">Gender</span><br><b>${esc(a.gender)}</b></div><div><span class="s">Town</span><br><b>${esc(a.town||'—')}</b></div><div><span class="s">Registered</span><br><b>${esc(agd(a.created))}</b></div><div><span class="s">Approved</span><br><b>${esc(agd(a.approvedAt))}</b></div><div><span class="s">Wallet balance</span><br><b>${m2(u.balance)}</b></div><div><span class="s">Added by</span><br><b>${esc(a.source==='admin'?'You (admin)':'Agent signed up')}</b></div></div>
+ <div class="kpis" style="margin-top:14px">${tile('Orders',os.length)}${tile('Delivered',by('delivered').length)}${tile('Processing',by('processing').length)}${tile('Failed',by('failed').length)}${tile('Sales (delivered)',m2(sum(by('delivered'))))}${tile('In progress',m2(sum(by('processing'))))}</div>
+ <h3 style="margin-top:16px">Latest orders</h3><div class="tw">${os.length?`<table><thead><tr><th>When</th><th>Product</th><th>Amount</th><th>Status</th></tr></thead><tbody>${os.slice(0,20).map(o=>`<tr><td><span class="s">${esc(fd(o.created))}</span></td><td>${esc((o.netName||'')+' '+(o.label||''))}</td><td>${m2(o.price)}</td><td>${esc(o.status)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No orders yet</div>'}</div>
+ <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${a.status!=='approved'?`<button type="button" onclick="approveAg('${esc(a.uid)}')">Approve</button>`:`<button class="d" type="button" onclick="setAg('${esc(a.uid)}','suspended')">Suspend agent</button>`}${a.status!=='rejected'&&a.status!=='approved'?`<button class="d" type="button" onclick="setAg('${esc(a.uid)}','rejected')">Reject</button>`:''}</div></div></div>`}
 function settingsv(){return`<div class="grid2e"><div class="card"><h3>SMS to customers (Arkesel)</h3><p class="sub">Messages sent when someone buys a bundle</p>${f('Website address (put in the SMS, e.g. https://yoursite.com)','siteUrl')}${f('SMS sender name (must be approved by Arkesel)','smsSender')}
 <label class="chk"><input type="checkbox" ${S.smsOrder!==false?'checked':''} onchange="set('smsOrder',this.checked)"> SMS the buyer when an order is received</label>
 <label class="chk"><input type="checkbox" ${S.smsBuyer!==false?'checked':''} onchange="set('smsBuyer',this.checked)"> SMS the buyer when the data is delivered</label>
 <label class="chk"><input type="checkbox" ${S.smsBeneficiary?'checked':''} onchange="set('smsBeneficiary',this.checked)"> Also SMS the person receiving the data (the network usually does this already)</label>
 <p class="s">Each SMS uses credits from your Arkesel account. The key and an optional SMS_SENDER name are set in your Cloudflare variables.</p></div>
-<div><div class="card"><h3>Payment</h3>${f('Paystack fee added to the customer price (%). Use 0 to cover it yourself','fee','number')}${f('Agent one-time fee (GH₵)','agentFee','number')}</div>
+<div><div class="card"><h3>Payment</h3>${f('Paystack fee added to the customer price (%). Use 0 to cover it yourself','fee','number')}${f('Agent one-time fee (GH₵)','agentFee','number')}${f('Agent MoMo number (agents send the fee here)','agentPayNumber')}${f('Agent MoMo account name','agentPayName')}</div>
 <div class="card"><h3>Withdrawals</h3><p class="s">Customers can withdraw to a verified Mobile Money number, minimum GH₵5. The withdrawal fee is the <b>WITHDRAW_FEE</b> variable in Cloudflare (Paystack charges about GH₵1 per transfer).</p></div>
 <div class="card"><h3>Use this admin like an app</h3><p class="s">On your phone, open this page in your browser, then choose <b>Add to Home screen</b>. It opens full screen with your icon.</p></div></div></div>`}
 function upS(el,p){const fl=el.files[0];if(!fl)return;const im=new Image();im.onload=async()=>{const m=420,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/webp',.88);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');set(p,u);await save();render()};im.onerror=()=>toast('Could not read that image',1);im.src=URL.createObjectURL(fl)}

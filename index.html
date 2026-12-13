@@ -538,6 +538,13 @@ footer.ft{margin-top:34px;padding:0;background:var(--ink);color:#d9d3fb}
 @media(min-width:760px){.ag-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ag-link{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--bd);color:var(--tx);font-weight:700;text-align:left;transition:transform .15s,border-color .15s}
 .ag-link:hover{transform:translateY(-2px);border-color:var(--pri)}.ag-link i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--soft);font-style:normal;font-size:1.3rem;overflow:hidden}.ag-link i img{width:100%;height:100%;object-fit:contain;background:#fff}
+
+.ag-form{display:grid;gap:10px}.ag-form label{font-weight:700;font-size:.9rem;margin-top:4px}
+.ag-gender{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ag-gender button{padding:12px;border-radius:14px;background:var(--bg);border:2px solid var(--bd);color:var(--tx);font-weight:700}.ag-gender button.on{border-color:var(--pri);background:var(--soft)}
+.ag-steps{display:grid;gap:12px}.ag-steps ol{margin:0;padding-left:20px;display:grid;gap:10px}
+.ag-code{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:16px;background:var(--soft);border:1px dashed var(--pri)}.ag-code b{font-family:'Bricolage Grotesque',sans-serif;font-size:1.5rem;letter-spacing:.06em;user-select:all}
+.ag-code button,.ag-copy{padding:8px 14px;border-radius:12px;background:var(--card);border:1px solid var(--bd);color:var(--pri-d);font-weight:700}
+.ag-note{padding:14px 16px;border-radius:16px;background:var(--soft);color:var(--tx)}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="icon.png?v=2">
@@ -584,11 +591,10 @@ footer.ft{margin-top:34px;padding:0;background:var(--ink);color:#d9d3fb}
 <div class="how"><div class="how-step"><i>1</i><div><b>Pick a product</b><span>Data, voucher, Netflix or number</span></div></div><div class="how-step"><i>2</i><div><b>Pay securely</b><span>Mobile Money or Sabrix Wallet</span></div></div><div class="how-step"><i>3</i><div><b>Get it fast</b><span>Track your order any time</span></div></div></div>
 </section>
 <section id="v-agent" class="hide account-page"><button class="back-link" onclick="show('home')">← Home</button>
-<div class="ag-hero"><span class="ag-badge">★ Agent program</span><h1>Become a Sabrix agent</h1><p>Pay once and keep your agent dashboard for good.</p><div class="ag-price"><strong>GH₵<span id="agFee2">50</span></strong><small>one-time payment</small></div></div>
-<div class="card ag-benefits"><b>What you get</b><ul><li>Your own agent dashboard with today's orders and live stats</li><li>Quick links to data, vouchers, numbers, Netflix and social boosts</li><li>The Authorized Agent badge on your account</li></ul>
-<button id="agentPay" type="button">Pay and become an agent</button><small class="field-hint">Paid securely with Paystack (Mobile Money or card). Your agent access starts as soon as the payment is confirmed.</small></div></section>
+<div class="ag-hero"><span class="ag-badge">★ Agent program</span><h1>Become a Sabrix agent</h1><p>Register once, pay the one-time fee, and get your own agent dashboard.</p><div class="ag-price"><strong>GH₵<span id="agFee2">50</span></strong><small>one-time fee</small></div></div>
+<div id="agentBody"></div></section>
 <section id="v-agentdash" class="hide account-page"><button class="back-link" onclick="show('home')">← Home</button>
-<div class="ag-card"><span class="ag-badge">★ Authorized Agent</span><div class="ag-gr"><span class="ag-ico" id="agIcon">☀️</span><h1 id="agGreet">Good Morning</h1></div><p class="ag-sub">Here's an overview of your transactions and recent activity.</p><div class="ag-clock"><span id="agDate"></span><b id="agTime"></b></div><div class="ag-since"><span>★ Member since</span><b id="agSince"></b></div></div>
+<div class="ag-card"><span class="ag-badge">★ Authorized Agent</span><div class="ag-gr"><span class="ag-ico" id="agIcon">☀️</span><h1 id="agGreet">Good Morning</h1></div><p class="ag-sub">Here's an overview of your transactions and recent activity.</p><p class="ag-sub" id="agSub2" style="color:#ffd35c;font-weight:700"></p><div class="ag-clock"><span id="agDate"></span><b id="agTime"></b></div><div class="ag-since"><span>★ Member since</span><b id="agSince"></b></div></div>
 <div class="ag-wallet"><small>Wallet Balance</small><strong id="agBal">GH₵0.00</strong><button type="button" onclick="show('wallet')">+ Top Up Wallet</button></div>
 <div class="ag-card" id="agToday"></div>
 <div class="ag-tiles" id="agTiles"></div>
