@@ -54,72 +54,72 @@ const DEFAULTS={
     {
      "label": "1GB",
      "gb": 1,
-     "price": 4.15
+     "price": 5.30
     },
     {
      "label": "2GB",
      "gb": 2,
-     "price": 8.3
+     "price": 9.60
     },
     {
      "label": "3GB",
      "gb": 3,
-     "price": 12.45
+     "price": 13.90
     },
     {
      "label": "4GB",
      "gb": 4,
-     "price": 16.6
+     "price": 18.50
     },
     {
      "label": "5GB",
      "gb": 5,
-     "price": 20.75
+     "price": 22.70
     },
     {
      "label": "6GB",
      "gb": 6,
-     "price": 24.9
+     "price": 27.90
     },
     {
      "label": "8GB",
      "gb": 8,
-     "price": 33.2
+     "price": 35.60
     },
     {
      "label": "10GB",
      "gb": 10,
-     "price": 41.5
+     "price": 44.50
     },
     {
      "label": "15GB",
      "gb": 15,
-     "price": 62
+     "price": 65.60
     },
     {
      "label": "20GB",
      "gb": 20,
-     "price": 82
+     "price": 86.10
     },
     {
      "label": "25GB",
      "gb": 25,
-     "price": 102
+     "price": 110.20
     },
     {
      "label": "30GB",
      "gb": 30,
-     "price": 122
+     "price": 127.80
     },
     {
      "label": "40GB",
      "gb": 40,
-     "price": 162
+     "price": 178.30
     },
     {
      "label": "50GB",
      "gb": 50,
-     "price": 202
+     "price": 220.00
     },
     {
      "label": "100GB",
@@ -138,37 +138,37 @@ const DEFAULTS={
     {
      "label": "1GB",
      "gb": 1,
-     "price": 4
+     "price": 4.95
     },
     {
      "label": "2GB",
      "gb": 2,
-     "price": 8
+     "price": 8.90
     },
     {
      "label": "3GB",
      "gb": 3,
-     "price": 12
+     "price": 12.80
     },
     {
      "label": "5GB",
      "gb": 5,
-     "price": 19
+     "price": 21.20
     },
     {
      "label": "10GB",
      "gb": 10,
-     "price": 37
+     "price": 40.20
     },
     {
      "label": "15GB",
      "gb": 15,
-     "price": 55
+     "price": 59.80
     },
     {
      "label": "20GB",
      "gb": 20,
-     "price": 73
+     "price": 79.50
     },
     {
      "label": "30GB",
@@ -217,7 +217,7 @@ const DEFAULTS={
     {
      "label": "50GB",
      "gb": 50,
-     "price": 190
+     "price": 198.00
     },
     {
      "label": "100GB",
