@@ -19,6 +19,7 @@ const DEFAULTS={
  "smsBeneficiary": false,
  "footerNote": "Built with ❤️ in Ghana",
  "services": [{"id": "waec", "name": "WAEC Results Checker", "tagline": "BECE & WASSCE", "icon": "🎓", "img": "img/waec.webp", "colors": ["#3b2fa0", "#f2b705"], "available": false, "note": "", "items": [{"label": "BECE Results Checker", "price": 0, "off": false, "kfMatch": "BECE"}, {"label": "WASSCE Results Checker", "price": 0, "off": false, "kfMatch": "WASSCE"}]}, {"id": "netflix", "name": "Netflix", "tagline": "Premium streaming plans", "icon": "🎬", "img": "img/netflix.webp", "colors": ["#e50914", "#8f0610"], "available": false, "note": "", "items": [{"label": "Netflix Profile – 1 Month", "price": 0}, {"label": "Netflix Full Account – 1 Month", "price": 0}]}, {"id": "vnumbers", "name": "Virtual Numbers", "tagline": "SMS verification numbers", "icon": "📱", "img": "img/vnumbers.webp", "colors": ["#0ea5e9", "#0b5fa5"], "available": false, "note": "", "items": [{"label": "WhatsApp verification number", "price": 0, "fsProduct": "whatsapp", "fsCountry": "england"}, {"label": "Telegram verification number", "price": 0, "fsProduct": "telegram", "fsCountry": "england"}, {"label": "Other app verification number", "price": 0, "fsProduct": "other", "fsCountry": "england"}]}],
+ "agentFee": 50,
  "smm": {"enabled": false, "markup": 40, "usdRate": 0, "items": []},
  "socials": [
   {
@@ -53,77 +54,77 @@ const DEFAULTS={
     {
      "label": "1GB",
      "gb": 1,
-     "price": 5.30
+     "price": 4.15
     },
     {
      "label": "2GB",
      "gb": 2,
-     "price": 9.60
+     "price": 8.3
     },
     {
      "label": "3GB",
      "gb": 3,
-     "price": 13.90
+     "price": 12.45
     },
     {
      "label": "4GB",
      "gb": 4,
-     "price": 18.50
+     "price": 16.6
     },
     {
      "label": "5GB",
      "gb": 5,
-     "price": 22.70
+     "price": 20.75
     },
     {
      "label": "6GB",
      "gb": 6,
-     "price": 27.90
+     "price": 24.9
     },
     {
      "label": "8GB",
      "gb": 8,
-     "price": 35.60
+     "price": 33.2
     },
     {
      "label": "10GB",
      "gb": 10,
-     "price": 44.50
+     "price": 41.5
     },
     {
      "label": "15GB",
      "gb": 15,
-     "price": 65.60
+     "price": 62
     },
     {
      "label": "20GB",
      "gb": 20,
-     "price": 86.20
+     "price": 82
     },
     {
      "label": "25GB",
      "gb": 25,
-     "price": 110.20
+     "price": 102
     },
     {
      "label": "30GB",
      "gb": 30,
-     "price": 127.80
+     "price": 122
     },
     {
      "label": "40GB",
      "gb": 40,
-     "price": 178.30
+     "price": 162
     },
     {
      "label": "50GB",
      "gb": 50,
-     "price": 220
+     "price": 202
     },
     {
      "label": "100GB",
      "gb": 100,
-     "price": 450.0
+     "price": 390
     }
    ]
   },
@@ -137,37 +138,37 @@ const DEFAULTS={
     {
      "label": "1GB",
      "gb": 1,
-     "price": 4.95
+     "price": 4
     },
     {
      "label": "2GB",
      "gb": 2,
-     "price": 8.90
+     "price": 8
     },
     {
      "label": "3GB",
      "gb": 3,
-     "price": 12.80
+     "price": 12
     },
     {
      "label": "5GB",
      "gb": 5,
-     "price": 21.20
+     "price": 19
     },
     {
      "label": "10GB",
      "gb": 10,
-     "price": 40.20
+     "price": 37
     },
     {
      "label": "15GB",
      "gb": 15,
-     "price": 59.80
+     "price": 55
     },
     {
      "label": "20GB",
      "gb": 20,
-     "price": 79.50
+     "price": 73
     },
     {
      "label": "30GB",
@@ -196,27 +197,27 @@ const DEFAULTS={
     {
      "label": "10GB",
      "gb": 10,
-     "price": 41.00
+     "price": 41
     },
     {
      "label": "15GB",
      "gb": 15,
-     "price": 60.00
+     "price": 60
     },
     {
      "label": "20GB",
      "gb": 20,
-     "price": 80.00
+     "price": 80
     },
     {
      "label": "30GB",
      "gb": 30,
-     "price": 118.00
+     "price": 118
     },
     {
      "label": "50GB",
      "gb": 50,
-     "price": 198.00
+     "price": 190
     },
     {
      "label": "100GB",
