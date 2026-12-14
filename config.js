@@ -46,7 +46,7 @@ const DEFAULTS={
    "u": "https://t.me/yourchannel"
   }
  ],
-  "categories": [
+ "categories": [
   {
    "id": "mtn",
    "name": "MTN",
@@ -57,72 +57,72 @@ const DEFAULTS={
     {
      "label": "1GB",
      "gb": 1,
-     "price": 5.30
+     "price": 4.15
     },
     {
      "label": "2GB",
      "gb": 2,
-     "price": 9.60
+     "price": 8.3
     },
     {
      "label": "3GB",
      "gb": 3,
-     "price": 13.90
+     "price": 12.45
     },
     {
      "label": "4GB",
      "gb": 4,
-     "price": 18.50
+     "price": 16.6
     },
     {
      "label": "5GB",
      "gb": 5,
-     "price": 22.70
+     "price": 20.75
     },
     {
      "label": "6GB",
      "gb": 6,
-     "price": 27.90
+     "price": 24.9
     },
     {
      "label": "8GB",
      "gb": 8,
-     "price": 35.60
+     "price": 33.2
     },
     {
      "label": "10GB",
      "gb": 10,
-     "price": 44.50
+     "price": 41.5
     },
     {
      "label": "15GB",
      "gb": 15,
-     "price": 65.60
+     "price": 62
     },
     {
      "label": "20GB",
      "gb": 20,
-     "price": 86.10
+     "price": 82
     },
     {
      "label": "25GB",
      "gb": 25,
-     "price": 110.20
+     "price": 102
     },
     {
      "label": "30GB",
      "gb": 30,
-     "price": 127.80
+     "price": 122
     },
     {
      "label": "40GB",
      "gb": 40,
-     "price": 178.30
+     "price": 162
     },
     {
      "label": "50GB",
      "gb": 50,
-     "price": 220.00
+     "price": 202
     },
     {
      "label": "100GB",
@@ -141,37 +141,37 @@ const DEFAULTS={
     {
      "label": "1GB",
      "gb": 1,
-     "price": 4.95
+     "price": 4
     },
     {
      "label": "2GB",
      "gb": 2,
-     "price": 8.90
+     "price": 8
     },
     {
      "label": "3GB",
      "gb": 3,
-     "price": 12.80
+     "price": 12
     },
     {
      "label": "5GB",
      "gb": 5,
-     "price": 21.20
+     "price": 19
     },
     {
      "label": "10GB",
      "gb": 10,
-     "price": 40.20
+     "price": 37
     },
     {
      "label": "15GB",
      "gb": 15,
-     "price": 59.80
+     "price": 55
     },
     {
      "label": "20GB",
      "gb": 20,
-     "price": 79.50
+     "price": 73
     },
     {
      "label": "30GB",
@@ -220,7 +220,7 @@ const DEFAULTS={
     {
      "label": "50GB",
      "gb": 50,
-     "price": 198.00
+     "price": 190
     },
     {
      "label": "100GB",
@@ -232,12 +232,11 @@ const DEFAULTS={
  ]
 };
 
-
 // Phone notifications for agents: paste the Web Push key pair from Firebase (Project settings, Cloud Messaging, Web Push certificates). Leave empty to turn them off.
-const FCM_VAPID_KEY="BLWhxKT3dSfAfPcWy4O10c_tXA1_WjHC4L45x13iB8cyFUzxfa8rFP7U34TekxD6WJ71w7ku1t5zp8BIJJCHiGE";
+const FCM_VAPID_KEY="";
 
 // Google Analytics 4: paste your Measurement ID here (looks like G-ABC123XYZ). Leave empty to turn tracking off.
-const GA_MEASUREMENT_ID="G-XE0KCL70TH";
+const GA_MEASUREMENT_ID="";
 
 // ---- Cloudflare Worker backend (free) ----
 const WORKER_URL="https://sabrix-api.tidev66.workers.dev"; // paste your Worker URL, no slash at end
