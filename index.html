@@ -7,15 +7,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap"></noscript>
-
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NM92DC2T"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-XE0KCL70TH');
-</script>
-
 <style>
 /* ============================================================
    SABRIX DATA HUB — WHITE + ORANGE THEME
@@ -631,35 +622,39 @@ body.ag-light .agn-pill,body.ag-light .agn-burger{background:#fff;border-color:#
 .oh-ref{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--bd);color:var(--mut);font-family:ui-monospace,Menlo,monospace;font-size:.85rem;word-break:break-all}.oh-ref em{font-style:normal;padding:4px 10px;border-radius:8px;background:rgba(124,92,244,.2);color:#b9a2ff;font-weight:800;font-family:inherit}
 .oh-f{display:flex;justify-content:space-between;align-items:center}.oh-f button{padding:12px 20px;border-radius:16px;background:rgba(255,166,77,.1);border:1.5px solid #ffa64d;color:#ffa64d;font-weight:700;display:flex;gap:8px;align-items:center}
 
-/* agent dashboard: same theme as the customer site, one column */
-body.agent-mode main{padding:84px 14px 120px}
-.agt{background:var(--card);color:var(--tx);border-bottom:1px solid var(--bd)}
-.agt-l>div small{display:block;color:var(--mut);font-size:.78rem}
-.agt-r button{color:var(--tx)}.agt-r #agTheme{background:var(--soft);color:var(--tx);border:0}
-.agt-r .agt-av{background:var(--pri);color:#fff;border:0}
+/* agent dashboard v2: own palette, readable in light and dark */
+body.agent-mode{--bg:#f3f2fa;--card:#fff;--tx:#17132e;--mut:#5d5977;--bd:#e3e0f1;--pri:#6d28d9;--pri-d:#5b21b6;--soft:#f0ecfd;--soft2:#e6defc;background:var(--bg);color:var(--tx)}
+:root[data-theme="dark"] body.agent-mode{--bg:#0e0c1a;--card:#1a1730;--tx:#f4f2ff;--mut:#aaa5c8;--bd:#2e2950;--pri:#8b5cf6;--pri-d:#c4b5fd;--soft:#242042;--soft2:#2f2956}
+body.agent-mode main{padding:86px 14px 120px}
+.agt{background:var(--card);color:var(--tx);border-bottom:1px solid var(--bd)}.agt-l>div small{display:block;color:var(--mut);font-size:.75rem}
+.agt-r button{color:var(--tx)}.agt-r #agTheme{background:var(--soft);border:0}.agt-r .agt-av{background:#10b981;color:#fff;border:0}
 #agBurgerTop{display:none;width:42px;height:42px;place-items:center;border-radius:12px;background:var(--soft);color:var(--tx)}
-.ags{background:var(--card);color:var(--tx);border-color:var(--bd)}
-.ags-user,.ags-bal{background:var(--soft);border-color:var(--bd)}.ags-bal{background:var(--card)}
-.ags-pill{background:var(--soft2)}.ags-id small{color:var(--mut)}
-.ags-bal button{background:var(--pri);color:#fff;border:0}
-.ags-i{color:var(--tx)}.ags-i:hover{background:var(--soft)}.ags-f{border-color:var(--bd)}
-.agn-pill,.agn-burger{background:var(--card);border-color:var(--bd);color:var(--tx)}
-.agn-pill button.on{background:var(--pri);color:#fff}.agn-burger{order:2}
-.agd-grid{display:flex;flex-direction:column;gap:16px;width:100%;max-width:860px;margin:0 auto}
-.agd-col,.agd-wide{display:contents}
-.agd-grid .ag-card,.agd-grid .ag-wallet{margin:0}
-.agp .ag-card{background:var(--card);border:1px solid var(--bd);color:var(--tx)}
-#agHello .ag-sub,#agHello .ag-clock,#agHello .ag-since{color:var(--mut)}#agSub2{color:var(--pri-d)!important}
-#agTiles .ag-tilegrid{grid-template-columns:1fr}
-#agTiles .ag-t{grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
-#agTiles .ag-t small{order:1}#agTiles .ag-t>b{order:2}#agTiles .ag-t.wide small{order:0}
-.ag-qgrid{grid-template-columns:1fr}
-.ag-ql{display:flex;align-items:center;gap:14px;padding:13px 18px;border-right:0;color:var(--tx);font-size:1rem;text-align:left}
-.ag-ql .agt-i{width:40px;height:40px;border-radius:12px;font-size:1.2rem}
+.ags{background:linear-gradient(175deg,#1e1b4b,#3b1670);color:#fff;border:0}.ags .logo,.ags .ags-i,.ags b,.ags span{color:#fff}
+.ags-user,.ags-bal{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:18px}.ags-id small{color:#c9c4ee}.ags-pill{background:#10b981}
+.ags-bal button{background:#fbbf24;color:#1e1b4b;border:0}.ags-i:hover{background:rgba(255,255,255,.12)}.ags-f{border-color:rgba(255,255,255,.15)}
+.agn-pill,.agn-burger{background:var(--card);border:1px solid var(--bd);color:var(--tx)}.agn-pill button{color:var(--tx)}.agn-pill button.on{background:var(--pri);color:#fff}.agn-burger{order:2}
+.agd-grid{display:flex;flex-direction:column;gap:18px;width:100%;max-width:1100px;margin:0 auto;min-width:0}
+.agd-grid>*{margin:0!important;min-width:0}
+.agp .ag-card,.agp .ag-panel,.agp .qb,#agTiles .ag-t,#agRecent>*{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:20px;box-shadow:0 6px 20px rgba(40,20,90,.07)}
+.agp .ag-panel{padding:20px}.agp .ag-panel h3,.agp .ag-h,#agToday *,#agTiles .ag-t *,#agRecent *,.agp .qb *{color:var(--tx)}
+.agp small,#agRecent small{color:var(--mut)!important}
+.agp .qb button{background:var(--soft);border-color:var(--bd)}.agp .qb button.on{background:var(--pri)}.agp .qb button.on *,.agp .qb button.on,.agp #qbGo{color:#fff}.agp #qbGo{background:var(--pri)}
+#agHello{background:linear-gradient(120deg,#312e81,#7c3aed 60%,#db2777);border:0;padding:24px}#agHello,#agHello *{color:#fff!important}
+.agp .ag-wallet{background:linear-gradient(120deg,#065f46,#0d9488);color:#fff;border-radius:20px}.agp .ag-wallet *{color:#fff}.agp .ag-wallet small{color:#d1fae5!important}.agp .ag-wbtn button{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4)}
+#agTiles .ag-tilegrid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}#agTiles .ag-t{grid-template-columns:auto 1fr auto;align-items:center;gap:14px}#agTiles .ag-t small{order:1}#agTiles .ag-t>b{order:2}#agTiles .ag-t.wide small{order:0}
+.ag-qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.ag-ql{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--bd);border-radius:14px;background:var(--soft);color:var(--tx);text-align:left;transition:transform .15s}.ag-ql:hover{transform:translateY(-2px)}
+.slw{position:relative}.sls{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}
+.sl{flex:0 0 100%;scroll-snap-align:start;min-height:190px;padding:24px 52px;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px}.sl h3{margin:0;font-size:1.35rem;color:#fff}.sl small{color:#fff!important;font-weight:800;letter-spacing:.08em}
+.sl button{background:#fff;color:#1e1b4b;border:0;border-radius:99px;padding:10px 18px;font-weight:800}
+.s1{background:linear-gradient(120deg,#0f766e,#22c55e)}.s2{background:linear-gradient(120deg,#4338ca,#0ea5e9)}.s3{background:linear-gradient(120deg,#be185d,#f97316)}.s4{background:linear-gradient(120deg,#1e1b4b,#7c3aed)}
+.sla{position:absolute;top:50%;translate:0 -50%;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:1.4rem}.sla.l{left:10px}.sla.r{right:10px}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:10px}.gh h3{margin:0;font-size:1.3rem}.gh button{background:var(--pri);color:#fff;border:0;border-radius:99px;padding:9px 16px;font-weight:700}
+.gn{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px;padding:18px;border-radius:16px;background:var(--soft);border-left:6px solid var(--c)}.gn img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+.gn>div{flex:1;min-width:150px}.gn b{display:block;font-size:1.1rem}.gn em{font-style:normal;font-weight:800;color:#fff;background:var(--c);border-radius:99px;padding:7px 14px}
 @media(min-width:1024px){
- body.agent-mode .agt{left:0}body.agent-mode main{margin-left:0}
- body.agent-mode .ags{transform:translateX(-102%);width:300px}body.agent-mode .ags.open{transform:none}
- body.agent-mode .ag-scrim{display:block}body.agent-mode .ags-h button{display:block}
+ body.agent-mode .agt{left:280px}body.agent-mode main{margin-left:280px}body.agent-mode .ags{transform:none;width:280px}body.agent-mode .ag-scrim{display:none}
+ body.agent-mode.ags-hide .agt{left:0}body.agent-mode.ags-hide main{margin-left:0}body.agent-mode.ags-hide .ags{transform:translateX(-102%)}
  #agBurgerTop{display:grid}
 }
 </style>
@@ -701,15 +696,9 @@ body.agent-mode main{padding:84px 14px 120px}
 <button class="home-shortcut" onclick="show('my')"><span class="shortcut-icon purchase-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg></span><span><b>My Orders</b><small>All your purchases</small></span><i>›</i></button>
 <button class="home-shortcut" onclick="show('track')"><span class="shortcut-icon track-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><b>Track Order</b><small>Check delivery</small></span><i>›</i></button>
 </div>
-
-<div class="agent-promo" id="agentPromo"><div><b>Become a Sabrix agent</b><small>One-time GH₵<span id="agFeeTxt">50</span>. Get your own dashboard with live order stats and quick links to every product.</small></div><button type="button" onclick="openAgent()">Be an agent</button></div>
-
-
 <div class="home-section-head"><h2>Choose your network</h2><p>Select a network to view available bundles</p></div>
 <div class="grid" id="nets"></div>
-
-
-
+<div class="agent-promo" id="agentPromo"><div><b>Become a Sabrix agent</b><small>One-time GH₵<span id="agFeeTxt">50</span>. Get your own dashboard with live order stats and quick links to every product.</small></div><button type="button" onclick="openAgent()">Be an agent</button></div>
 <div class="home-section-head" id="svcHead"><h2>More from Sabrix</h2><p>Vouchers, streaming &amp; virtual numbers</p></div>
 <div class="grid" id="svcs"></div>
 <div class="home-section-head"><h2>How it works</h2><p>Three easy steps</p></div>
@@ -718,14 +707,11 @@ body.agent-mode main{padding:84px 14px 120px}
 <section id="v-agent" class="hide account-page"><button class="back-link" onclick="show('home')">← Home</button>
 <div class="ag-hero"><span class="ag-badge">★ Agent program</span><h1>Become a Sabrix agent</h1><p>Register once, pay the one-time fee, and get your own agent dashboard.</p><div class="ag-price"><strong>GH₵<span id="agFee2">50</span></strong><small>one-time fee</small></div></div>
 <div id="agentBody"></div></section>
-<section id="v-agentdash" class="hide account-page agp"><div class="agd-grid">
-<div class="agd-col"><div class="ag-card" id="agHello"><span class="ag-badge">★ Authorized Agent</span><div class="ag-gr"><span class="ag-ico" id="agIcon">☀️</span><h1 id="agGreet">Good Morning</h1></div><p class="ag-sub">Here's an overview of your transactions and recent activity.</p><p class="ag-sub" id="agSub2" style="color:#f2c94c;font-weight:700"></p><div class="ag-clock"><span id="agDate"></span><b id="agTime"></b></div><div class="ag-since"><span><i class="agi-s" data-i="star"></i> Member since</span><b id="agSince"></b></div></div>
-<div class="ag-wallet"><small>Wallet Balance</small><strong id="agBal">GH₵0.00</strong><div class="ag-wbtn"><button type="button" onclick="show('wallet')"><i data-i="plus"></i> Top Up Wallet</button><button type="button" class="alt" onclick="show('wallet')"><i data-i="banknote"></i> Withdraw</button></div></div>
-<div class="ag-qbwrap"><div class="qb ag-qb" id="qb"><div class="qb-top"><b>Quick buy</b><small>Pick a network and a size</small></div>
+<section id="v-agentdash" class="hide account-page agp"><div class="agd-grid"><div class="ag-card" id="agHello"><span class="ag-badge">★ Authorized Agent</span><div class="ag-gr"><span class="ag-ico" id="agIcon">☀️</span><h1 id="agGreet">Good Morning</h1></div><p class="ag-sub">Here's an overview of your transactions and recent activity.</p><p class="ag-sub" id="agSub2" style="color:#f2c94c;font-weight:700"></p><div class="ag-clock"><span id="agDate"></span><b id="agTime"></b></div><div class="ag-since"><span><i class="agi-s" data-i="star"></i> Member since</span><b id="agSince"></b></div></div>
+<div class="ag-panel" id="agGate"></div><div class="slw"><div class="sls" id="agSlides"><article class="sl s1"><small>DATA BUNDLES</small><h3>MTN, Telecel &amp; AT data at agent prices</h3><button type="button" onclick="goStore()">Buy data →</button></article><article class="sl s2"><small>WALLET</small><h3>Top up once, sell all day</h3><button type="button" onclick="show('wallet')">Top up →</button></article><article class="sl s3"><small>SOCIAL BOOST</small><h3>Grow followers and views for your customers</h3><button type="button" onclick="show('boost')">Boost now →</button></article><article class="sl s4"><small>YOUR SALES</small><h3>Every order, its status and delivery time</h3><button type="button" onclick="show('agorders')">Order history →</button></article></div><button type="button" class="sla l" onclick="agSlide(-1)" aria-label="Previous">‹</button><button type="button" class="sla r" onclick="agSlide(1)" aria-label="Next">›</button></div><div class="ag-wallet"><small>Wallet Balance</small><strong id="agBal">GH₵0.00</strong><div class="ag-wbtn"><button type="button" onclick="show('wallet')"><i data-i="plus"></i> Top Up Wallet</button><button type="button" class="alt" onclick="show('wallet')"><i data-i="banknote"></i> Withdraw</button></div></div>
+<div class="ag-card" id="agToday"></div><div id="agTiles"></div><div class="ag-qbwrap"><div class="qb ag-qb" id="qb"><div class="qb-top"><b>Quick buy</b><small>Pick a network and a size</small></div>
 <div class="qb-nets" id="qbNets"></div><div class="qb-sizes" id="qbSizes"></div>
-<div class="qb-foot"><div><small>You pay</small><strong id="qbPrice">GH₵0.00</strong></div><button id="qbGo" type="button">Buy now</button></div></div></div><div id="agPush"></div></div>
-<div class="agd-col"><div class="ag-panel" id="agGate"></div><div class="ag-panel" id="agEst"></div><div id="agTiles"></div></div>
-<div class="agd-wide"><div class="ag-card" id="agToday"></div><div class="ag-panel"><h3>Quick Links</h3><div class="ag-qgrid" id="agLinks"></div></div><h3 class="ag-h">Recent orders</h3><div id="agRecent"></div></div></div></section>
+<div class="qb-foot"><div><small>You pay</small><strong id="qbPrice">GH₵0.00</strong></div><button id="qbGo" type="button">Buy now</button></div></div></div><div id="agPush"></div><div class="ag-panel"><h3>Quick Links</h3><div class="ag-qgrid" id="agLinks"></div></div><h3 class="ag-h">Recent orders</h3><div id="agRecent"></div></div></section>
 <section id="v-agorders" class="hide account-page agp"><div class="oh-head"><h1>My Order History</h1><p class="s">View and manage your order transactions</p></div>
 <div class="oh-sum" id="ohSum"></div><div class="ag-tilegrid" id="ohTiles"></div><div class="oh-chips" id="ohChips"></div>
 <label class="oh-l" for="ohQ">Search by Phone</label><input id="ohQ" placeholder="Enter phone number" inputmode="tel" oninput="renderOrdersPage()" autocomplete="off">
@@ -936,4 +922,4 @@ body.agent-mode main{padding:84px 14px 120px}
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script defer src="config.js?v=20261210b"></script>
-<script defer src="app.js?v=20261214a"></script></body></html>
+<script defer src="app.js?v=20261214b"></script></body></html>

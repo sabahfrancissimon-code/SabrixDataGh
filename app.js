@@ -2,6 +2,7 @@
 function dur(s){s=Math.max(1,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+'h ':'')+(m?m+'m ':'')+(s%60)+'s'}
 function tookTxt(o){const t=x=>x&&x.toDate?x.toDate().getTime():(x?+new Date(x):0),d=t(o.deliveredAt),c=t(o.created);return o.status==='delivered'&&d&&c?dur((d-c)/1000):''}
 let custMode=localStorage.custMode==='1',pushDone=false;
+let GWERR=false;
 function setCust(v){custMode=v;v?localStorage.custMode='1':localStorage.removeItem('custMode');applyAgentUI()}
 function toCustomer(){setCust(true);agClose();show('home')}
 function agLogout(){agClose();auth.signOut().then(()=>{show('home');toast('Signed out')}).catch(()=>toast('Could not sign out. Try again.'))}
@@ -207,7 +208,7 @@ const AGNAV=[['agentdash','layout-grid','Home'],['wallet','wallet','Wallet'],['h
 function agNavOf(v){return v==='agentdash'||v==='agentmsg'?'agentdash':v==='wallet'||v==='transactions'?'wallet':v==='home'||v==='buy'||v==='service'||v==='boost'||v==='checkout'?'home':v==='agorders'||v==='my'||v==='done'||v==='track'?'agorders':''}
 function agChrome(v){if(!isAgent||custMode)return;themeIcon();const p=AGPAGES[v]||['Sabrix','layout-grid'];$('agtTitle').textContent=p[0];$('agtIco').innerHTML=agi(p[1]);agNavOn=agNavOf(v);drawNav();agClose();window.scrollTo(0,0);renderDrawer()}
 function drawNav(){$('agPill').innerHTML=AGNAV.map(n=>`<button type="button" class="${agNavOn===n[0]?'on':''}" onclick="${n[0]==='home'?'goStore()':`show('${n[0]}')`}">${agi(n[1])}<span>${n[2]}</span></button>`).join('')}
-function agOpenMenu(){$('agSide').classList.add('open');$('agScrim').classList.add('on')}
+function agOpenMenu(){if(innerWidth>=1024)return document.body.classList.toggle('ags-hide');$('agSide').classList.add('open');$('agScrim').classList.add('on')}
 function agClose(){$('agSide').classList.remove('open');$('agScrim').classList.remove('on')}
 function agCode(){const c=agProf&&agProf.code;if(!c)return toast('Your code is not ready yet');try{navigator.clipboard.writeText(c)}catch(e){}toast('Your agent code '+c+' is copied')}
 const AGG=[['Home',[['layout-grid','Dashboard',"show('agentdash')"],['star','My agent code',"agCode()"]]],['Buy',[['package','Buy Data',"goStore()"],['file-text','Vouchers',"openSvc('waec')"],['phone','Virtual Numbers',"openSvc('vnumbers')"],['tv','Netflix',"openSvc('netflix')"],['trending-up','Social Boost',"openSvc('boost')"]]],['Orders & Money',[['file-text','Order History',"show('agorders')"],['wallet','Wallet & Top Up',"show('wallet')"],['banknote','Withdraw',"show('wallet')"],['refresh-cw','Transactions',"show('transactions')"],['map-pin','Track Order',"show('track')"]]],['Account & Help',[['message-square','Messages <b class="ag-msgbadge hide"></b>',"show('agentmsg')"],['badge-check','My Account',"show('account')"],['circle-alert','Support',"window.open($('wa').href,'_blank')"],['file-text','Terms & Privacy',"show('terms')"]]]];
@@ -219,12 +220,15 @@ function renderDrawer(){const s=$('agSide');if(!s||!isAgent||!user)return;const 
 $('agBurger').onclick=agOpenMenu;$('agTheme').onclick=()=>{setT(document.documentElement.dataset.theme==='dark'?'light':'dark');themeIcon()};
 function themeIcon(){$('agTheme').innerHTML=agi(document.documentElement.dataset.theme==='dark'?'sun':'moon')}
 fillIcons();themeIcon();
-async function loadGateway(){if(Date.now()-GWT<60000)return drawGateway();GWT=Date.now();try{GW=await callPublic('gatewayStats',{})}catch(e){}drawGateway()}
-function drawGateway(){const cats=(S.categories||[]).filter(c=>c.enabled!==false),gs=(GW&&GW.networks)||{},hm=x=>x?new Date(x).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'—';
- const rate=m=>m==null?['No data','#8f97b8',8]:m<=30?['Excellent','#16a34a',100]:m<=60?['Slowing down','#d97706',55]:['Delayed','#dc2626',25];
- $('agGate').innerHTML='<h3>Gateway Strength</h3>'+(cats.map(c=>{const g=gs[c.id]||{},r=rate(g.last==null&&g.oldest==null?null:Math.max(g.last||0,g.oldest||0));return`<div class="gw"><div class="gw-top">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy">`:''}<b>${esc(c.name)}</b><small>${g.last==null?'No recent deliveries':'Last delivery took '+dur(g.last*60)}</small></div><div class="gw-bar"><i style="width:${r[2]}%;background:${r[1]}"></i></div><span style="color:${r[1]}">${r[0]}</span></div>`}).join('')||'<p class="s">No networks yet</p>');
- const f=cats.find(c=>gs[c.id]&&gs[c.id].last!=null)||cats[0];if(!f){$('agEst').innerHTML='';return}const g=gs[f.id]||{};
- $('agEst').innerHTML=`<div class="est"><div class="est-h">${f.img?`<img src="${esc(f.img)}" alt="">`:''}<b>${esc(f.name)} Delivery Estimation</b></div><big>${g.last==null?'No recent deliveries':g.last<=30?'Delivering fast':g.last<=60?'Slowing down':'Delayed'}</big>${g.last!=null?`<div class="m">Current processing time: <b>${Math.max(1,Math.round(g.oldest==null?g.last:g.oldest))} min</b></div><div class="m">Last delivery took ${dur(g.last*60)}</div><div class="m">Placed ${hm(g.placed)} → Delivered ${hm(g.delivered)}</div>`:''}</div>`}
+async function loadGateway(){if(Date.now()-GWT<60000)return drawGateway();GWT=Date.now();try{GW=await callPublic('gatewayStats',{});GWERR=false}catch(e){GWERR=true}drawGateway()}
+function drawGateway(){const cats=(S.categories||[]).filter(c=>c.enabled!==false),gs=(GW&&GW.networks)||{};
+ const rows=cats.map(c=>{const g=gs[c.id]||{},wait=g.oldest>30,late=wait||g.last>30,none=g.last==null&&!wait,col=none?'#6b7280':late?'#dc2626':'#16a34a',
+  txt=wait?'An order has been waiting '+dur(g.oldest*60):g.last!=null?'Last delivery took '+dur(g.last*60):'No delivery recorded yet';
+  return`<div class="gn" style="--c:${col}">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div><b>${esc(c.name)}</b><small>${txt}</small></div><em>${none?'Waiting for data':late?'Experiencing delay':'Excellent'}</em></div>`}).join('');
+ $('agGate').innerHTML='<div class="gh"><h3>Delivery Status</h3><button type="button" onclick="refreshGate()">↻ Refresh</button></div>'+(GWERR?'<p>Could not load delivery status. Tap Refresh.</p>':rows||'<p>No networks yet</p>')}
+function refreshGate(){GWT=0;loadGateway().then(()=>toast(GWERR?'Could not refresh':'Delivery status updated'))}
+function agSlide(d){const e=$('agSlides');if(!e||!e.clientWidth)return;const w=e.clientWidth+14,n=e.children.length,k=(Math.round(e.scrollLeft/w)+d+n)%n;e.scrollTo({left:k*w,behavior:'smooth'})}
+setInterval(()=>agSlide(1),6000);
 function renderAgent(){if(!user)return;tickAgent();if(!agProf&&user){agProf={};callAuth('agentStatus',{}).then(r=>{agProf=r.agent||{};renderAgent()}).catch(()=>{agProf=null})}if(agProf&&agProf.username)$('agSub2').textContent='@'+agProf.username+(agProf.code?'  ·  '+agProf.code:'');
  const c=user.metadata&&user.metadata.creationTime;if(c){const dd=Math.floor((Date.now()-new Date(c))/864e5);$('agSince').textContent=dd<=0?'today':dd===1?'1 day ago':dd+' days ago'}
  $('agBal').textContent='GH₵'+(+walletBalance||0).toFixed(2);
