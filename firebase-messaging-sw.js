@@ -1,0 +1,4 @@
+importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+firebase.initializeApp({apiKey:"AIzaSyAf4I3ifoBZUHExwRm-RAku_xxlHxdI99U",authDomain:"sabrix-data-hub.firebaseapp.com",projectId:"sabrix-data-hub",storageBucket:"sabrix-data-hub.firebasestorage.app",messagingSenderId:"420453169301",appId:"1:420453169301:web:18bb05f26fdb109290839c"});
+firebase.messaging();
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l){if('focus' in c)return c.focus()}return clients.openWindow('/')}))});

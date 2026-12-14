@@ -20,6 +20,7 @@ const DEFAULTS={
  "footerNote": "Built with ❤️ in Ghana",
  "services": [{"id": "waec", "name": "WAEC Results Checker", "tagline": "BECE & WASSCE", "icon": "🎓", "img": "img/waec.webp", "colors": ["#3b2fa0", "#f2b705"], "available": false, "note": "", "items": [{"label": "BECE Results Checker", "price": 0, "off": false, "kfMatch": "BECE"}, {"label": "WASSCE Results Checker", "price": 0, "off": false, "kfMatch": "WASSCE"}]}, {"id": "netflix", "name": "Netflix", "tagline": "Premium streaming plans", "icon": "🎬", "img": "img/netflix.webp", "colors": ["#e50914", "#8f0610"], "available": false, "note": "", "items": [{"label": "Netflix Profile – 1 Month", "price": 0}, {"label": "Netflix Full Account – 1 Month", "price": 0}]}, {"id": "vnumbers", "name": "Virtual Numbers", "tagline": "SMS verification numbers", "icon": "📱", "img": "img/vnumbers.webp", "colors": ["#0ea5e9", "#0b5fa5"], "available": false, "note": "", "items": [{"label": "WhatsApp verification number", "price": 0, "fsProduct": "whatsapp", "fsCountry": "england"}, {"label": "Telegram verification number", "price": 0, "fsProduct": "telegram", "fsCountry": "england"}, {"label": "Other app verification number", "price": 0, "fsProduct": "other", "fsCountry": "england"}]}],
  "agentFee": 50,
+ "agentAlertPhone": "",
  "agentPayNumber": "0207761836",
  "agentPayName": "Sabrix Data Gh",
  "smm": {"enabled": false, "markup": 40, "usdRate": 0, "items": []},
@@ -45,7 +46,7 @@ const DEFAULTS={
    "u": "https://t.me/yourchannel"
   }
  ],
- "categories": [
+  "categories": [
   {
    "id": "mtn",
    "name": "MTN",
@@ -230,6 +231,10 @@ const DEFAULTS={
   }
  ]
 };
+
+
+// Phone notifications for agents: paste the Web Push key pair from Firebase (Project settings, Cloud Messaging, Web Push certificates). Leave empty to turn them off.
+const FCM_VAPID_KEY="BLWhxKT3dSfAfPcWy4O10c_tXA1_WjHC4L45x13iB8cyFUzxfa8rFP7U34TekxD6WJ71w7ku1t5zp8BIJJCHiGE";
 
 // Google Analytics 4: paste your Measurement ID here (looks like G-ABC123XYZ). Leave empty to turn tracking off.
 const GA_MEASUREMENT_ID="G-XE0KCL70TH";
