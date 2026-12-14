@@ -678,6 +678,30 @@ body.agent-mode main{padding:86px 14px 120px}
  body.agent-mode .agt{left:340px}body.agent-mode main{margin-left:340px;max-width:none;width:auto;padding-left:22px;padding-right:22px}body.agent-mode .ags{width:340px}
  body.agent-mode.ags-hide .agt{left:0}body.agent-mode.ags-hide main{margin-left:0}
 }
+/* agent v4: neutral top bar, navy cards, bars, link grid */
+body.agent-mode{--bg:#eef0f5;--card:#fff;--tx:#172033;--mut:#667085;--bd:#e4e7ee}
+:root[data-theme="dark"] body.agent-mode{--bg:#08090f;--card:#121c38;--tx:#f4f6ff;--mut:#a9b4d0;--bd:#24304f;--soft:#1b2747}
+.agt{background:var(--card);border-bottom:1px solid var(--bd);box-shadow:none}
+.agt-r button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:transparent;display:grid;place-items:center}
+.agt-r #agTheme{background:var(--bg);border:1px solid var(--bd)}.agt-r .agt-av{background:#22c55e;color:#fff}
+.agt-pill{background:#22c55e;color:#fff;font-weight:800;font-size:.85rem;border-radius:99px;padding:5px 14px;align-self:center}@media(max-width:600px){.agt-pill,#agtSite{display:none!important}}
+.agt .ag-msgbadge{background:#ef4444;color:#fff}
+#agHello{background:var(--card);border:1px solid var(--bd);position:relative}#agHello,#agHello *{color:var(--tx)!important}
+#agHello .ag-sub,#agHello .ag-since *{color:var(--mut)!important}#agHello .ag-badge{color:#d97706!important}
+#agHello .ag-since{display:flex;justify-content:space-between;border-top:1px solid var(--bd);padding-top:14px;margin-top:14px}
+@media(min-width:700px){#agHello .ag-clock{position:absolute;top:20px;right:24px;display:grid;justify-items:end;margin:0}}
+.sl{min-height:230px}.dots{display:flex;justify-content:center;gap:8px;margin-top:10px}.dots i{width:8px;height:8px;border-radius:99px;background:var(--mut);opacity:.4}.dots i.on{width:28px;opacity:1}
+.gn{display:block;background:transparent;border:0;border-bottom:1px solid var(--bd);border-radius:0;padding:16px 0;margin:0}
+.gn-t{display:flex;align-items:center;gap:12px}.gn-t img{width:40px;height:40px;border-radius:50%}.gn-t b{flex:1}.gn-t small{text-align:right}
+.gn-bar{height:10px;border-radius:99px;background:var(--c);margin:12px 0 6px}.gn em{background:none;padding:0;color:var(--c)}
+#agToday .ag-row{justify-content:flex-start;gap:10px;border:0;padding:3px 0;background:none}
+body.agent-mode main #agToday .g-ok,body.agent-mode main #agToday .g-ok *,:root[data-theme] body.agent-mode main #agToday .g-ok *{color:#16a34a!important}
+body.agent-mode main #agToday .g-pr,body.agent-mode main #agToday .g-pr *,:root[data-theme] body.agent-mode main #agToday .g-pr *{color:#3b82f6!important}
+body.agent-mode main #agToday .g-pe,body.agent-mode main #agToday .g-pe *,:root[data-theme] body.agent-mode main #agToday .g-pe *{color:#ea8a0c!important}
+body.agent-mode main #agToday .g-fa,body.agent-mode main #agToday .g-fa *,:root[data-theme] body.agent-mode main #agToday .g-fa *{color:#ef4444!important}
+.ag-qgrid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:0}
+.ag-ql{flex-direction:column;justify-content:center;gap:10px;padding:18px 6px;text-align:center;font-size:.9rem;border-right:1px solid var(--bd)}.ag-ql .agt-i{width:52px;height:52px;border-radius:14px;font-size:1.5rem}
+#agNote{position:fixed;right:14px;top:82px;z-index:200;max-width:320px;min-height:0;padding:14px 18px;border-radius:14px;background:#172033;color:#fff;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="icon.png?v=2">
@@ -702,7 +726,7 @@ body.agent-mode main{padding:86px 14px 120px}
 </nav></header>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<div id="agTop" class="agt"><div class="agt-l"><button type="button" id="agBurgerTop" aria-label="Open menu" onclick="agOpenMenu()"><i data-i="menu"></i></button><span class="agt-ico" id="agtIco"></span><div><b id="agtTitle">Dashboard</b><small id="agtSite">Sabrix Data GH</small></div></div><div class="agt-r"><button type="button" id="agTheme" aria-label="Change theme"><i data-i="moon"></i></button><button type="button" class="agt-bell" aria-label="Messages" onclick="show('agentmsg')"><i data-i="bell"></i><em class="ag-msgbadge hide"></em></button><button type="button" aria-label="Support" onclick="window.open(document.getElementById('wa').href,'_blank')"><i data-i="headphones"></i></button><button type="button" class="agt-av" aria-label="My agent profile" onclick="show('account')"><i data-i="badge-check"></i></button></div></div>
+<div id="agTop" class="agt"><div class="agt-l"><button type="button" id="agBurgerTop" aria-label="Open menu" onclick="agOpenMenu()"><i data-i="menu"></i></button><span class="agt-ico" id="agtIco"></span><div><b id="agtTitle">Dashboard</b><small id="agtSite">Sabrix Data GH</small></div></div><div class="agt-r"><button type="button" id="agTheme" aria-label="Change theme"><i data-i="moon"></i></button><span class="agt-pill">Agent</span><button type="button" class="agt-bell" aria-label="Messages" onclick="show('agentmsg')"><i data-i="bell"></i><em class="ag-msgbadge hide"></em></button><button type="button" aria-label="Support" onclick="window.open(document.getElementById('wa').href,'_blank')"><i data-i="headphones"></i></button><button type="button" class="agt-av" aria-label="My agent profile" onclick="show('account')"><i data-i="badge-check"></i></button></div></div>
 <aside id="agSide" class="ags" aria-label="Agent menu"></aside><div id="agScrim" class="ag-scrim" onclick="agClose()"></div>
 <nav id="agNav" class="agn" aria-label="Agent navigation"><button type="button" class="agn-burger" id="agBurger" aria-label="Open menu"><i data-i="menu"></i></button><div class="agn-pill" id="agPill"></div></nav>
 <main>
@@ -943,4 +967,4 @@ body.agent-mode main{padding:86px 14px 120px}
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script defer src="config.js?v=20261210b"></script>
-<script defer src="app.js?v=20261214b"></script></body></html>
+<script defer src="app.js?v=20261214c"></script></body></html>
