@@ -702,6 +702,17 @@ body.agent-mode main #agToday .g-fa,body.agent-mode main #agToday .g-fa *,:root[
 .ag-qgrid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:0}
 .ag-ql{flex-direction:column;justify-content:center;gap:10px;padding:18px 6px;text-align:center;font-size:.9rem;border-right:1px solid var(--bd)}.ag-ql .agt-i{width:52px;height:52px;border-radius:14px;font-size:1.5rem}
 #agNote{position:fixed;right:14px;top:82px;z-index:200;max-width:320px;min-height:0;padding:14px 18px;border-radius:14px;background:#172033;color:#fff;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+/* agent v5 */
+body.agent-mode .agt-r #agTheme,body.agent-mode .agt-r #agTheme *{color:#172033!important}
+:root[data-theme="dark"] body.agent-mode .agt-r #agTheme,:root[data-theme="dark"] body.agent-mode .agt-r #agTheme *{color:#fff!important}
+body.agent-mode main #agRecent span.ag-st,:root[data-theme] body.agent-mode main #agRecent span.ag-st{display:inline-block;padding:3px 10px;border-radius:99px;background:#64748b!important;color:#fff!important;text-transform:capitalize}
+body.agent-mode main #agRecent span.ag-st.delivered,:root[data-theme] body.agent-mode main #agRecent span.ag-st.delivered{background:#15803d!important}
+body.agent-mode main #agRecent span.ag-st.failed,:root[data-theme] body.agent-mode main #agRecent span.ag-st.failed{background:#dc2626!important}
+.ap{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:22px;margin-bottom:16px;display:grid;gap:12px}
+.ap-h{text-align:center}.ap-h i{display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#22c55e;color:#fff;font-size:2.4rem}
+.ap label{display:grid;gap:5px;font-weight:700;font-size:.85rem}.ap input{width:100%}.ap .danger{background:#dc2626;color:#fff}
+#agNotes{position:fixed;right:10px;top:76px;width:min(360px,94vw);max-height:70vh;overflow:auto;z-index:200;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:14px}
+#agNotes p{margin:0;padding:10px 0;border-bottom:1px solid var(--bd)}#agNotes small{display:block;color:var(--mut)}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="icon.png?v=2">
@@ -726,7 +737,7 @@ body.agent-mode main #agToday .g-fa,body.agent-mode main #agToday .g-fa *,:root[
 </nav></header>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<div id="agTop" class="agt"><div class="agt-l"><button type="button" id="agBurgerTop" aria-label="Open menu" onclick="agOpenMenu()"><i data-i="menu"></i></button><span class="agt-ico" id="agtIco"></span><div><b id="agtTitle">Dashboard</b><small id="agtSite">Sabrix Data GH</small></div></div><div class="agt-r"><button type="button" id="agTheme" aria-label="Change theme"><i data-i="moon"></i></button><span class="agt-pill">Agent</span><button type="button" class="agt-bell" aria-label="Messages" onclick="show('agentmsg')"><i data-i="bell"></i><em class="ag-msgbadge hide"></em></button><button type="button" aria-label="Support" onclick="window.open(document.getElementById('wa').href,'_blank')"><i data-i="headphones"></i></button><button type="button" class="agt-av" aria-label="My agent profile" onclick="show('account')"><i data-i="badge-check"></i></button></div></div>
+<div id="agTop" class="agt"><div class="agt-l"><button type="button" id="agBurgerTop" aria-label="Open menu" onclick="agOpenMenu()"><i data-i="menu"></i></button><span class="agt-ico" id="agtIco"></span><div><b id="agtTitle">Dashboard</b><small id="agtSite">Sabrix Data GH</small></div></div><div class="agt-r"><button type="button" id="agTheme" aria-label="Change theme"><i data-i="moon"></i></button><span class="agt-pill">Agent</span><button type="button" class="agt-bell" aria-label="Notifications" onclick="agNotes()"><i data-i="bell"></i><em class="ag-msgbadge ag-notebadge hide"></em></button><button type="button" aria-label="Support" onclick="window.open(document.getElementById('wa').href,'_blank')"><i data-i="headphones"></i></button><button type="button" class="agt-av" aria-label="My agent profile" onclick="show('account')"><i data-i="badge-check"></i></button></div></div>
 <aside id="agSide" class="ags" aria-label="Agent menu"></aside><div id="agScrim" class="ag-scrim" onclick="agClose()"></div>
 <nav id="agNav" class="agn" aria-label="Agent navigation"><button type="button" class="agn-burger" id="agBurger" aria-label="Open menu"><i data-i="menu"></i></button><div class="agn-pill" id="agPill"></div></nav>
 <main>
@@ -967,4 +978,4 @@ body.agent-mode main #agToday .g-fa,body.agent-mode main #agToday .g-fa *,:root[
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script defer src="config.js?v=20261210b"></script>
-<script defer src="app.js?v=20261214c"></script></body></html>
+<script defer src="app.js?v=20261214d"></script></body></html>
