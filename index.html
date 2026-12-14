@@ -713,6 +713,10 @@ body.agent-mode main #agRecent span.ag-st.failed,:root[data-theme] body.agent-mo
 .ap label{display:grid;gap:5px;font-weight:700;font-size:.85rem}.ap input{width:100%}.ap .danger{background:#dc2626;color:#fff}
 #agNotes{position:fixed;right:10px;top:76px;width:min(360px,94vw);max-height:70vh;overflow:auto;z-index:200;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:14px}
 #agNotes p{margin:0;padding:10px 0;border-bottom:1px solid var(--bd)}#agNotes small{display:block;color:var(--mut)}
+.ft a.comm{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:99px;background:#15803d;color:#fff;font-weight:800}
+body.agent-mode footer.ft{display:block!important}@media(min-width:1024px){body.agent-mode footer.ft{margin-left:340px}body.agent-mode.ags-hide footer.ft{margin-left:0}}
+body.agent-mode footer.ft .fb{padding-bottom:100px}
+a.ags-i{display:flex;align-items:center;gap:12px;text-decoration:none}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="icon.png?v=2">
@@ -959,7 +963,7 @@ body.agent-mode main #agRecent span.ag-st.failed,:root[data-theme] body.agent-mo
 </main>
 <footer class="ft"><div class="kente" aria-hidden="true"></div>
 <div class="ft-in">
-<div class="ft-brand"><div class="logo" id="flg"></div><p id="fab"></p><div class="soc" id="soc"></div></div>
+<div class="ft-brand"><div class="logo" id="flg"></div><p id="fab"></p><div class="soc" id="soc"></div><a class="comm" href="https://whatsapp.com/channel/0029VbE3LNy47XeE0wOw5N3B" target="_blank" rel="noopener">Join our WhatsApp community</a></div>
 <nav class="ft-col" aria-label="Shop"><h4>Shop</h4><a href="#" onclick="goStore();return false">Data bundles</a><a href="#" onclick="openSvc('waec');return false">WAEC results checker</a><a href="#" onclick="openSvc('vnumbers');return false">Virtual numbers</a><a href="#" onclick="openSvc('boost');return false">Social media boost</a></nav>
 <nav class="ft-col" aria-label="Support"><h4>Support</h4><a href="#" onclick="show('track');return false">Track an order</a><a href="#" onclick="show('my');return false">My orders</a><a id="fwa" target="_blank" rel="noopener">WhatsApp support</a><a id="fmail"></a><a id="fph"></a></nav>
 <nav class="ft-col" aria-label="Legal"><h4>Legal</h4><a href="?page=terms" onclick="show('terms');return false">Terms &amp; Conditions</a><a href="?page=privacy" onclick="show('privacy');return false">Privacy Policy</a><a href="?page=refund" onclick="show('refund');return false">Refund &amp; Delivery Policy</a></nav>
@@ -978,4 +982,8 @@ body.agent-mode main #agRecent span.ag-st.failed,:root[data-theme] body.agent-mo
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script defer src="config.js?v=20261210b"></script>
-<script defer src="app.js?v=20261214d"></script></body></html>
+<script defer src="app.js?v=20261214f"></script><script>
+addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
+addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),m=e.ctrlKey||e.metaKey;if(k==='f12'||(m&&k==='u')||(m&&(e.shiftKey||e.altKey)&&'ijc'.includes(k)))e.preventDefault()});
+</script>
+</body></html>

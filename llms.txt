@@ -1,0 +1,20 @@
+# Sabrix Data Hub
+
+> Sabrix Data Hub (Sabrix Data GH) sells mobile data bundles and digital services in Ghana at https://sabrixdata.com
+
+## Services
+- MTN, Telecel and AT data bundles
+- WAEC results checker
+- Virtual numbers
+- Social boost
+- Order tracking
+- Agent accounts for reselling
+
+## Payment
+Mobile Money, bank cards and Sabrix Wallet.
+
+## Links
+- [Website](https://sabrixdata.com/)
+- [Terms](https://sabrixdata.com/?page=terms)
+- [Privacy Policy](https://sabrixdata.com/?page=privacy)
+- [WhatsApp community](https://whatsapp.com/channel/0029VbE3LNy47XeE0wOw5N3B)
