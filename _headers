@@ -6,3 +6,5 @@
   Cache-Control: public, max-age=300
 /app.js
   Cache-Control: public, max-age=300
+/agent.js
+  Cache-Control: public, max-age=300
