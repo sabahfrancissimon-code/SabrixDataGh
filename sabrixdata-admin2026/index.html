@@ -165,6 +165,9 @@ td select{min-width:120px;padding:7px 10px;font-size:.82rem}
  .cols2{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#nav .nav,.side-foot .nav{border:0;outline:0;box-shadow:none;border-radius:10px;background:transparent}
+#nav .nav:focus,#nav .nav:focus-visible,#nav .nav:active{outline:0;box-shadow:none}
+#nav .nav.on{background:var(--grad);color:#fff;box-shadow:none}
 </style></head><body>
 
 <div id="login"><div class="login-card">
@@ -213,8 +216,8 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const WORKER='https://sabrix-api.tidev66.workers.dev';
 let S,T='dash',U=[],O=[],W=[],CAMP=[],AUD=null,PB=null,WERR='',MERR='',RANGE=14,OF='all',WF='attn',CMORE=100;
 const LOAD={};
-const TITLES={ag:'Agents',boost:'Social Boost',svc:'Services',dash:'Dashboard',ord:'Orders',cust:'Customers',wd:'Withdrawals',msg:'Messages',prod:'Products',brand:'Branding & Footer',set:'Settings'};
-const NAV=[['dash','Dashboard','grid'],['ord','Orders','bag'],['cust','Customers','users'],['wd','Withdrawals','send'],['msg','Messages','chat'],['prod','Products','box'],['svc','Services','bag'],['boost','Social Boost','send'],['ag','Agents','users'],['brand','Branding & Footer','palette'],['set','Settings','gear']];
+const TITLES={ag:'Agents',boost:'Social Boost',svc:'Services',dash:'Dashboard',ord:'Orders',cust:'Customers',wd:'Withdrawals',dep:'Deposits',msg:'Messages',prod:'Products',brand:'Branding & Footer',set:'Settings'};
+const NAV=[['dash','Dashboard','grid'],['ord','Orders','bag'],['cust','Customers','users'],['dep','Deposits','wallet'],['wd','Withdrawals','send'],['msg','Messages','chat'],['prod','Products','box'],['svc','Services','bag'],['boost','Social Boost','send'],['ag','Agents','users'],['brand','Branding & Footer','palette'],['set','Settings','gear']];
 const P={
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  bag:'<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/>',
@@ -310,7 +313,7 @@ async function loadPB(){try{const r=await api('adminProviderBalance');PB=r.balan
 function badge(){const n=W.filter(w=>w.status==='review'||w.status==='processing').length,b=$('wdBadge');if(b){b.textContent=n;b.classList.toggle('hide',!n)}}
 async function loadW(){try{const r=await api('adminWithdrawals');W=r.withdrawals||[];WERR=''}catch(e){W=[];WERR=e.message}badge()}
 async function loadMsg(){try{const[a,c]=await Promise.all([api('adminAudience'),api('adminCampaigns')]);AUD=a.counts;CAMP=c.campaigns||[];MERR=''}catch(e){AUD=null;CAMP=[];MERR=e.message}}
-function need(k){if(LOAD[k])return LOAD[k];const p=k==='core'?loadCore():k==='pb'?loadPB():k==='ag'?loadAg():k==='wd'?loadW():loadMsg();LOAD[k]=p;p.catch(()=>{delete LOAD[k]});return p}
+function need(k){if(LOAD[k])return LOAD[k];const p=k==='core'?loadCore():k==='pb'?loadPB():k==='ag'?loadAg():k==='wd'?loadW():k==='dep'?loadDep():loadMsg();LOAD[k]=p;p.catch(()=>{delete LOAD[k]});return p}
 function refreshAll(){Object.keys(LOAD).forEach(k=>delete LOAD[k]);render()}
 
 async function render(){
@@ -322,9 +325,10 @@ async function render(){
   else if(t==='ord'||t==='cust')await need('core');
   else if(t==='ag')await Promise.all([need('core'),need('ag'),need('wd')]);
   else if(t==='wd')await need('wd');
+  else if(t==='dep')await need('dep');
   else if(t==='msg')await need('msg');
   if(T!==t)return;
-  $('body').innerHTML={dash:dashv,ord:ordv,cust:custv,wd:wdv,msg:msgv,ag:agv}[t]();
+  $('body').innerHTML={dash:dashv,ord:ordv,cust:custv,wd:wdv,dep:depv,msg:msgv,ag:agv}[t]();
   if(t==='ord')drawO();if(t==='cust')drawC();if(t==='ag')drawAg();if(t==='msg')msgUpdate();
  }catch(e){$('body').innerHTML='<div class="card"><div class="empty">Could not load: '+esc(e.message)+'</div></div>'}
 }
@@ -413,6 +417,15 @@ function drawC(){
  const list=U.filter(u=>(u.email||'').toLowerCase().includes(q)).sort((a,b)=>ts(b.created)-ts(a.created));
  $('ul').innerHTML=list.length?`<table><thead><tr><th>Customer</th><th>Orders</th><th>Wallet</th><th></th></tr></thead><tbody>${list.slice(0,CMORE).map(u=>`<tr><td>${esc(u.email)}<br><span class="s">Joined ${esc(fd(u.created))} · Last seen ${esc(fd(u.lastActive))}</span></td><td>${oc[u.id]||0}</td><td>${m2(u.balance)}</td><td><button class="g sm" type="button" onclick="adj('${esc(u.id)}')">± Wallet</button></td></tr>`).join('')}</tbody></table>${list.length>CMORE?`<div style="text-align:center;margin-top:12px"><button class="g" type="button" onclick="CMORE+=100;drawC()">Show more (${list.length-CMORE} left)</button></div>`:''}`:'<div class="empty">No customers found</div>'}
 async function adj(id){const a=prompt('Amount to ADD to the wallet (use a minus sign to remove), GH₵:');if(!a||isNaN(+a))return;try{await api('adminAdjust',{uid:id,amount:+a});toast('Wallet updated');delete LOAD.core;render()}catch(e){toast(e.message,1)}}
+
+/* ---------- deposits ---------- */
+let DEP=[],DEPERR='';
+async function loadDep(){try{const r=await api('adminDeposits');DEP=r.deposits||[];DEPERR=''}catch(e){DEP=[];DEPERR=e.message}}
+function depv(){const wait=DEP.filter(d=>d.status==='claimed'),rest=DEP.filter(d=>d.status!=='claimed');
+ const rows=l=>l.map(d=>`<tr><td>${esc(fdt(d.created))}</td><td>${esc(d.email||'')}<br><span class="s">${esc(d.phone||'')}</span></td><td><b>${m2(d.amount)}</b></td><td><b>${esc(d.ref)}</b></td><td>${esc(d.status)}</td><td>${d.status==='claimed'||d.status==='pending'?`<div class="row-actions"><button class="sm" type="button" onclick="depAct('${esc(d.id)}','Approve')">Approve</button><button class="d sm" type="button" onclick="depAct('${esc(d.id)}','Reject')">Reject</button></div>`:''}</td></tr>`).join('');
+ const tbl=l=>l.length?`<div class="tw"><table><thead><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Reference</th><th>Status</th><th></th></tr></thead><tbody>${rows(l)}</tbody></table></div>`:'<div class="empty">Nothing here</div>';
+ return`${DEPERR?`<div class="alert bad"><span>${esc(DEPERR)}. Make sure the latest worker.js is deployed.</span></div>`:''}<div class="card"><h3>Customers who say they have paid (${wait.length})</h3><p class="s">Check the reference and amount on your Mobile Money, then press Approve. The customer is notified and gets an SMS.</p>${tbl(wait)}</div><div class="card"><h3>All deposit requests</h3><p class="s">Unpaid and rejected requests are removed automatically after 7 days.</p>${tbl(rest)}</div>`}
+async function depAct(id,a){const d=DEP.find(x=>x.id===id);if(!d||!confirm(a+' '+m2(d.amount)+' from '+(d.email||'this customer')+' (ref '+d.ref+')?'))return;try{await api('adminDeposit'+a,{id});toast(a==='Approve'?'Wallet topped up':'Rejected');delete LOAD.dep;render()}catch(e){toast(e.message,1)}}
 
 /* ---------- withdrawals ---------- */
 function setWF(k){WF=k;render()}
@@ -554,7 +567,7 @@ function agv(){const c=s=>AG.filter(a=>a.status===s).length,fee=+S.agentFee||50;
  <div class="r" style="flex-wrap:wrap">${[['all','All'],['paid_claimed','Waiting approval'],['applied','Registered'],['approved','Approved'],['rejected','Rejected']].map(([k,l])=>`<button type="button" class="${AGF===k?'':'g'} sm" onclick="AGF='${k}';drawAg()">${l}</button>`).join('')}</div><div class="tw" id="agl"></div></div><div class="card"><h3>Latest agent orders</h3><p class="sub">Every order your agents place, newest first</p><div class="tw">${agFeed()}</div></div><div id="agModal"></div>`}
 function agFeed(){const by=Object.fromEntries(AG.map(a=>[a.uid,a])),l=O.filter(o=>by[o.uid]).slice(0,15);return l.length?`<table><thead><tr><th>When</th><th>Agent</th><th>Product</th><th>For</th><th>Amount</th><th>Status</th></tr></thead><tbody>${l.map(o=>`<tr><td><span class="s">${esc(fd(o.created))}</span></td><td>@${esc(by[o.uid].username)}</td><td>${esc((o.netName||'')+' '+(o.label||''))}</td><td>${esc(o.phone||'')}</td><td>${m2(o.price)}</td><td>${esc(o.status)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No agent orders yet</div>'}
 function drawAg(){const q=AGQ.toLowerCase(),l=AG.filter(a=>(AGF==='all'||a.status===AGF)&&(!q||(a.fullName+' '+a.username+' '+a.code+' '+a.phone+' '+(a.email||'')).toLowerCase().includes(q))).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
- $('agl').innerHTML=l.length?`<table><thead><tr><th>Agent</th><th>Code</th><th>Status</th><th>Registered</th><th></th></tr></thead><tbody>${l.map(a=>`<tr><td><b>${esc(a.fullName)}</b> <span class="s">@${esc(a.username)}</span>${a.unread?` <span style="background:#d92d20;color:#fff;border-radius:99px;padding:1px 8px;font-size:.72rem;font-weight:800">${a.unread} new</span>`:''}${a.source==='legacy'?' <span class="s">(added earlier)</span>':''}<br><span class="s">${esc(a.phone)} · ${esc(a.email||'')}</span></td><td><b>${esc(a.code)}</b></td><td>${agpill(a.status)}</td><td><span class="s">${esc(agd(a.created))}</span></td><td style="white-space:nowrap"><button class="g sm" type="button" onclick="showAg('${esc(a.uid)}')">Details</button> ${a.source!=='legacy'&&(a.status==='applied'||a.status==='paid_claimed')?`<button class="sm" type="button" onclick="approveAg('${esc(a.uid)}')">Approve</button> <button class="d sm" type="button" onclick="setAg('${esc(a.uid)}','rejected')">Reject</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No agents found</div>'}
+ $('agl').innerHTML=l.length?`<table><thead><tr><th>Agent</th><th>Code</th><th>Wallet</th><th>Status</th><th>Registered</th><th></th></tr></thead><tbody>${l.map(a=>`<tr><td><b>${esc(a.fullName)}</b> <span class="s">@${esc(a.username)}</span>${a.unread?` <span style="background:#d92d20;color:#fff;border-radius:99px;padding:1px 8px;font-size:.72rem;font-weight:800">${a.unread} new</span>`:''}${a.source==='legacy'?' <span class="s">(added earlier)</span>':''}<br><span class="s">${esc(a.phone)} · ${esc(a.email||'')}</span></td><td><b>${esc(a.code)}</b></td><td><b>${m2(a.balance||0)}</b></td><td>${agpill(a.status)}</td><td><span class="s">${esc(agd(a.created))}</span></td><td style="white-space:nowrap"><button class="g sm" type="button" onclick="showAg('${esc(a.uid)}')">Details</button> ${a.source!=='legacy'&&(a.status==='applied'||a.status==='paid_claimed')?`<button class="sm" type="button" onclick="approveAg('${esc(a.uid)}')">Approve</button> <button class="d sm" type="button" onclick="setAg('${esc(a.uid)}','rejected')">Reject</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No agents found</div>'}
 async function approveAg(uid){const a=AG.find(x=>x.uid===uid);if(!a||!confirm('Approve '+a.fullName+'?\n\nOnly approve after you have received GH₵'+(+S.agentFee||50)+' with the code '+a.code+' on your phone.'))return;try{await api('adminAgentApprove',{uid});toast('Agent approved');refreshAll()}catch(e){toast(e.message,1)}}
 async function setAg(uid,status){const a=AG.find(x=>x.uid===uid);if(!a||!confirm((status==='rejected'?'Reject ':'Change ')+a.fullName+'? Their agent access will be switched off.'))return;try{await api('adminAgentSet',{uid,status});toast('Updated');refreshAll()}catch(e){toast(e.message,1)}}
 async function addAg(){const g=i=>$(i).value.trim();try{await api('adminAgentAdd',{email:g('aae'),fullName:g('aan'),phone:g('aap'),username:g('aau'),gender:g('aag')});toast('Agent added');refreshAll()}catch(e){toast(e.message,1)}}
