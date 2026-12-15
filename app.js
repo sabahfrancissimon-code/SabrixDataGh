@@ -121,7 +121,7 @@ async function newOrder(method){const b=$('ben').value.trim(),by=$('byr').value.
  const sig=[cat.id,item.label,item.smmLink||'',b,by,$('em').value,method,user?user.uid:''].join('|');
  if(!orderRef||orderSig!==sig){orderRef=db.collection('orders').doc();orderSig=sig;orderCreated=false}
  if(!orderCreated){
-  await orderRef.set({id:orderRef.id,uid:user?user.uid:null,network:cat.id,netName:cat.name,kind:cat.svc?'service':'data',...(cat.smm?{smmService:item.smmService,smmQty:item.smmQty,smmLink:item.smmLink}:{}),label:item.label,gb:item.gb||0,price:pf(item),phone:b,buyerPhone:by,email:$('em').value||(b+'@subrexdatahub.com'),method,status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()});
+  await (user?callAuth:callPublic)('createOrder',{id:orderRef.id,network:cat.id,netName:cat.name,...(cat.smm?{smmService:item.smmService,smmQty:item.smmQty,smmLink:item.smmLink}:{}),label:item.label,phone:b,buyerPhone:by,email:$('em').value||'',method});
   orderCreated=true;
  }
  return orderRef.id}

@@ -767,9 +767,13 @@ body.has-maint.agent-mode .agt{top:40px}
 <button class="home-shortcut" onclick="show('my')"><span class="shortcut-icon purchase-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg></span><span><b>My Orders</b><small>All your purchases</small></span><i>›</i></button>
 <button class="home-shortcut" onclick="show('track')"><span class="shortcut-icon track-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><b>Track Order</b><small>Check delivery</small></span><i>›</i></button>
 </div>
+
+<div class="agent-promo" id="agentPromo"><div><b>Become a Sabrix agent</b><small>One-time GH₵<span id="agFeeTxt">50</span>. Get your own dashboard with live order stats and quick links to every product.</small></div><button type="button" onclick="openAgent()">Be an agent</button></div>
+
 <div class="home-section-head"><h2>Choose your network</h2><p>Select a network to view available bundles</p></div>
 <div class="grid" id="nets"></div>
-<div class="agent-promo" id="agentPromo"><div><b>Become a Sabrix agent</b><small>One-time GH₵<span id="agFeeTxt">50</span>. Get your own dashboard with live order stats and quick links to every product.</small></div><button type="button" onclick="openAgent()">Be an agent</button></div>
+
+
 <div class="home-section-head" id="svcHead"><h2>More from Sabrix</h2><p>Vouchers, streaming &amp; virtual numbers</p></div>
 <div class="grid" id="svcs"></div>
 <div class="home-section-head"><h2>How it works</h2><p>Three easy steps</p></div>
@@ -993,7 +997,7 @@ body.has-maint.agent-mode .agt{top:40px}
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script defer src="config.js?v=20261215a"></script>
-<script defer src="app.js?v=20261215e"></script><script>
+<script defer src="app.js?v=20261215f"></script><script>
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),m=e.ctrlKey||e.metaKey;if(k==='f12'||(m&&k==='u')||(m&&(e.shiftKey||e.altKey)&&'ijc'.includes(k)))e.preventDefault()});
 </script>
