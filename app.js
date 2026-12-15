@@ -110,7 +110,10 @@ function sel(el,i){resetOrder();item=cat.items[i];document.querySelectorAll('.sz
  $('continueBtn').disabled=false;$('bp').textContent=cat.name+' · '+item.label;refreshSummary()}
 function refreshSummary(){if(!$('summaryName'))return;const phone=$('ben').value.trim();$('summaryPhone').textContent=phone||'Not entered';if(item){$('summaryName').textContent=cat.name+' – '+item.label;$('summaryPrice').textContent='GH₵'+total().toFixed(2);$('summarySubtotal').textContent='GH₵'+total().toFixed(2);$('summaryTotal').textContent='GH₵'+total().toFixed(2)}else{$('summaryName').textContent='Choose a data size';$('summaryPrice').textContent='GH₵0.00';$('summarySubtotal').textContent='GH₵0.00';$('summaryTotal').textContent='GH₵0.00'}}
 $('ben').addEventListener('input',()=>{refreshSummary();$('continueBtn').disabled=!(item&&okPhone($('ben').value.trim()))});
-$('continueBtn').onclick=()=>{if(!item)return toast('Choose a data size first');if(!okPhone($('ben').value.trim()))return toast('Enter a valid 10-digit beneficiary number');refreshSummary();$('payBtn').disabled=false;$('payBtn').innerHTML='<span class="pay-dot"></span><span><b>Pay with Paystack</b><small>GH₵'+total().toFixed(2)+' · Secure Mobile Money payment</small></span><strong class="pay-arrow">→</strong>';if(user){$('walBtn').classList.remove('hide');$('walletChoiceHint').textContent='Available balance: GH₵'+walletBalance.toFixed(2)}$('walletNotice').textContent='';show('checkout')};
+$('continueBtn').onclick=async()=>{if(!item)return toast('Choose a data size first');if(!okPhone($('ben').value.trim()))return toast('Enter a valid 10-digit beneficiary number');
+ let nn=$('benNote');if(!nn){nn=document.createElement('p');nn.id='benNote';nn.style.cssText='color:#dc2626;font-weight:700;margin:8px 0';$('ben').after(nn)}nn.textContent='';
+ if(cat&&!cat.svc){const cb=$('continueBtn'),old=cb.innerHTML;cb.disabled=true;cb.textContent='Checking number…';try{const v=await callPublic('verifyRecipient',{net:cat.id,phone:$('ben').value.trim()});if(v&&v.allowed===false){nn.textContent=v.message;toast(v.message);cb.disabled=false;cb.innerHTML=old;return}}catch(e){}cb.disabled=false;cb.innerHTML=old}
+refreshSummary();$('payBtn').disabled=false;$('payBtn').innerHTML='<span class="pay-dot"></span><span><b>Pay with Paystack</b><small>GH₵'+total().toFixed(2)+' · Secure Mobile Money payment</small></span><strong class="pay-arrow">→</strong>';if(user){$('walBtn').classList.remove('hide');$('walletChoiceHint').textContent='Available balance: GH₵'+walletBalance.toFixed(2)}$('walletNotice').textContent='';show('checkout')};
 function resetOrder(){orderRef=null;orderSig='';orderCreated=false}
 function setPayBusy(b){payBusy=b;$('payBtn').disabled=b;$('walBtn').disabled=b}
 // One checkout = one order. Clicking again re-uses the same order, so nothing is ever charged twice.
@@ -134,7 +137,7 @@ $('payBtn').onclick=async()=>{
   let paid=false;await loadPaystack();
   PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user?user.email:($('em').value||$('ben').value+'@subrexdatahub.com'),amount:Math.round((q.total||total())*100),currency:'GHS',ref:id,channels:['mobile_money'],metadata:{orderId:id},
    callback:r=>{paid=true;addPending('o',id);resetOrder();showConfirmation(id,'paystack');
-    callPublic('verifyAndDeliver',{reference:r.reference,orderId:id}).then(()=>removePending('o',id)).catch(e=>showDoneAlert('We received your payment but could not confirm it just yet ('+e.message+'). Keep your tracking ID. Your order will complete automatically as soon as your internet connection is back.'))},
+    callPublic('verifyAndDeliver',{reference:r.reference,orderId:id}).then(d=>{removePending('o',id);if(d&&d.ok===false){doneFailed=true;setDoneStatus('error');showDoneAlert(d.message||'We could not deliver this order. Your money has been returned to your wallet.')}}).catch(e=>showDoneAlert('We received your payment but could not confirm it just yet ('+e.message+'). Keep your tracking ID. Your order will complete automatically as soon as your internet connection is back.'))},
    onClose:()=>{if(!paid){resetOrder();toast('Payment cancelled')}}}).openIframe();
  }catch(e){toast((e&&e.message)||'Could not start the payment. Please try again.')}
  finally{setPayBusy(false)}
@@ -151,8 +154,9 @@ $('walBtn').onclick=async()=>{
  if(!(await precheck(id))){setPayBusy(false);return}
  showConfirmation(id,'wallet');
  try{
-  await fn.httpsCallable('walletBuy')({orderId:id});
+  const rr=await fn.httpsCallable('walletBuy')({orderId:id}),d=(rr&&rr.data)||rr||{};
   resetOrder();
+  if(d.ok===false){doneFailed=true;setDoneStatus('error');showDoneAlert(d.message||'We could not deliver this order. Your money has been returned to your wallet.')}
  }catch(e){
   const msg=e&&e.message?e.message:'Wallet payment could not be completed';
   doneFailed=true;setDoneStatus('error');
