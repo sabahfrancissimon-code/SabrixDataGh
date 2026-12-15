@@ -19,6 +19,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 let S=DEFAULTS,cat,item,user,unsubs=[];
 const mergeS=d=>({...DEFAULTS,...d,services:typeof mergeServices==='function'?mergeServices(d.services):(Array.isArray(d.services)?d.services:[])});
 const ico=s=>s.img?`<img src="${esc(s.img)}" alt="">`:esc(s.icon||'✨'),hi=s=>s.img?' has-img':'';
+const pf=x=>(isAgent&&+x.agentPrice>0)?+x.agentPrice:+x.price;
 const okItem=x=>+x.price>0&&x.off!==true;
 const svcCat=id=>{const s=(S.services||[]).find(x=>x.id===id);return s?{id:s.id,name:s.name,code:'',img:s.img||'',svc:true,items:(s.items||[]).filter(x=>x.label)}:null};
 function renderSvcs(){const l=(S.services||[]).filter(s=>s.enabled!==false).concat(((S.smm||{}).items||[]).length?[{id:'boost',name:'Social Media Boost',tagline:'Followers, likes & views',icon:'🚀',img:'img/boost.webp',available:boostOn()}]:[]);$('svcHead').classList.toggle('hide',!l.length);$('svcs').innerHTML=l.map(s=>{const a=s.available===true;return`<div class="net ${a?'':'off'}" onclick="openSvc('${esc(s.id)}')"><div class="net-media">${s.img?`<img src="${esc(s.img)}" alt="${esc(s.name)}" loading="lazy" decoding="async">`:`<div class="ph" style="font-size:3.6rem">${esc(s.icon||'✨')}</div>`}</div><span>${esc(s.name)}</span>${a?'<em class="ribbon">NEW</em>':''}<small class="net-caption" style="${a?'':'color:#a8620a'}">${a?'Tap to order':'Not available yet'}</small></div>`}).join('')}
@@ -101,10 +102,10 @@ db.collection('settings').doc('site').get({source:'server'}).catch(()=>db.collec
 function pick(id){if(!pricesReady&&id!=='smm')return toast('Loading the latest prices… please tap again in a moment');resetOrder();cat=C(id);item=null;gaEvent('select_item',{item_list_name:cat.name});$('bn').textContent=cat.name;$('bp').textContent='Choose your preferred data size.';
  const image=$('buyImg'),initial=$('buyInitial');if(cat.img){image.src=cat.img;image.alt=cat.name+' logo';image.hidden=false;initial.hidden=true}else{image.hidden=true;initial.hidden=false;initial.textContent=(cat.name||'S').charAt(0).toUpperCase()}
  $('summaryNetwork').textContent=(cat.name||'S').charAt(0).toUpperCase();$('summaryName').textContent='Choose a data size';$('summaryPrice').textContent='GH₵0.00';$('summarySubtotal').textContent='GH₵0.00';$('summaryTotal').textContent='GH₵0.00';
- const prices=(cat.items||[]).map(x=>+x.price).filter(p=>p>0);$('priceRange').textContent=prices.length?'GH₵'+Math.min(...prices).toFixed(2)+' – GH₵'+Math.max(...prices).toFixed(2):'';
- $('sizes').innerHTML=(cat.items||[]).map((x,i)=>cat.svc&&!okItem(x)?`<div class="sz off">${esc(x.label)}<small>Not available yet</small></div>`:`<div class="sz" onclick="sel(this,${i})">${esc(x.label)}<small>GH₵${(+x.price).toFixed(2)}</small></div>`).join('');
+ const prices=(cat.items||[]).map(x=>pf(x)).filter(p=>p>0);$('priceRange').textContent=prices.length?'GH₵'+Math.min(...prices).toFixed(2)+' – GH₵'+Math.max(...prices).toFixed(2):'';
+ $('sizes').innerHTML=(cat.items||[]).map((x,i)=>cat.svc&&!okItem(x)?`<div class="sz off">${esc(x.label)}<small>Not available yet</small></div>`:`<div class="sz" onclick="sel(this,${i})">${esc(x.label)}<small>GH₵${pf(x).toFixed(2)}</small></div>`).join('');
  $('continueBtn').disabled=true;$('payBtn').disabled=true;show('buy');refreshSummary();buyText()}
-const total=()=>+(item.price*(1+FEE())).toFixed(2),okPhone=p=>/^0\d{9}$/.test(p);
+const total=()=>+(pf(item)*(1+FEE())).toFixed(2),okPhone=p=>/^0\d{9}$/.test(p);
 function sel(el,i){resetOrder();item=cat.items[i];document.querySelectorAll('.sz').forEach(s=>s.classList.remove('on'));el.classList.add('on');
  $('continueBtn').disabled=false;$('bp').textContent=cat.name+' · '+item.label;refreshSummary()}
 function refreshSummary(){if(!$('summaryName'))return;const phone=$('ben').value.trim();$('summaryPhone').textContent=phone||'Not entered';if(item){$('summaryName').textContent=cat.name+' – '+item.label;$('summaryPrice').textContent='GH₵'+total().toFixed(2);$('summarySubtotal').textContent='GH₵'+total().toFixed(2);$('summaryTotal').textContent='GH₵'+total().toFixed(2)}else{$('summaryName').textContent='Choose a data size';$('summaryPrice').textContent='GH₵0.00';$('summarySubtotal').textContent='GH₵0.00';$('summaryTotal').textContent='GH₵0.00'}}
@@ -117,13 +118,13 @@ async function newOrder(method){const b=$('ben').value.trim(),by=$('byr').value.
  const sig=[cat.id,item.label,item.smmLink||'',b,by,$('em').value,method,user?user.uid:''].join('|');
  if(!orderRef||orderSig!==sig){orderRef=db.collection('orders').doc();orderSig=sig;orderCreated=false}
  if(!orderCreated){
-  await orderRef.set({id:orderRef.id,uid:user?user.uid:null,network:cat.id,netName:cat.name,kind:cat.svc?'service':'data',...(cat.smm?{smmService:item.smmService,smmQty:item.smmQty,smmLink:item.smmLink}:{}),label:item.label,gb:item.gb||0,price:+item.price,phone:b,buyerPhone:by,email:$('em').value||(b+'@subrexdatahub.com'),method,status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()});
+  await orderRef.set({id:orderRef.id,uid:user?user.uid:null,network:cat.id,netName:cat.name,kind:cat.svc?'service':'data',...(cat.smm?{smmService:item.smmService,smmQty:item.smmQty,smmLink:item.smmLink}:{}),label:item.label,gb:item.gb||0,price:pf(item),phone:b,buyerPhone:by,email:$('em').value||(b+'@subrexdatahub.com'),method,status:'pending',created:firebase.firestore.FieldValue.serverTimestamp()});
   orderCreated=true;
  }
  return orderRef.id}
 async function precheck(id){
  let q;try{q=await callPublic('precheck',{orderId:id})}catch(e){resetOrder();const m=(e&&e.message)||'Could not confirm availability. Please try again.';$('walletNotice').textContent=m;toast(m);return null}
- if(Math.abs(q.price-+item.price)>0.004){item.price=q.price;refreshSummary();toast('The price was updated to GH₵'+(+q.price).toFixed(2)+'. Please check it and tap pay again.');return null}
+ if(Math.abs(q.price-pf(item))>0.004){if(isAgent&&+item.agentPrice>0)item.agentPrice=q.price;else item.price=q.price;refreshSummary();toast('The price was updated to GH₵'+(+q.price).toFixed(2)+'. Please check it and tap pay again.');return null}
  return q}
 $('payBtn').onclick=async()=>{
  if(payBusy)return;setPayBusy(true);
@@ -272,7 +273,7 @@ function renderQB(){const cats=(S.categories||[]).filter(c=>c.enabled!==false);i
  $('qbNets').innerHTML=cats.map(c=>`<button type="button" class="qb-net ${c.id===qbNet?'on':''}" data-id="${esc(c.id)}" onclick="qbPick(this.dataset.id)">${c.img?`<img src="${esc(c.img)}" alt="" width="30" height="30" loading="lazy" decoding="async">`:''}<span>${esc(c.name)}</span></button>`).join('');
  const c=cats.find(x=>x.id===qbNet),items=((c&&c.items)||[]).slice(0,6);if(!qbItem||!items.find(i=>i.label===qbItem))qbItem=items[0]&&items[0].label;
  $('qbSizes').innerHTML=items.map(i=>`<button type="button" class="qb-sz ${i.label===qbItem?'on':''}" data-l="${esc(i.label)}" onclick="qbSize(this.dataset.l)">${esc(i.label)}</button>`).join('');
- const it=items.find(i=>i.label===qbItem);$('qbPrice').textContent=it&&typeof pricesReady!=='undefined'&&pricesReady?'GH₵'+(+it.price).toFixed(2):'…'}
+ const it=items.find(i=>i.label===qbItem);$('qbPrice').textContent=it&&typeof pricesReady!=='undefined'&&pricesReady?'GH₵'+pf(it).toFixed(2):'…'}
 function qbPick(id){qbNet=id;qbItem=null;renderQB()}
 function qbSize(l){qbItem=l;renderQB()}
 $('qbGo').onclick=()=>{if(!qbNet||!qbItem)return;pick(qbNet);if(!cat||!cat.items)return;const i=cat.items.findIndex(x=>x.label===qbItem),el=document.querySelectorAll('#sizes .sz')[i];if(el)sel(el,i)};
@@ -602,3 +603,6 @@ async function checkAdmin(){
 function openAdmin(){closeMenu();location.href=adminHref||'/admin/'}
 /* Opening a policy link (…/?page=terms, privacy or refund) shows that page */
 (function(){try{const pg=new URLSearchParams(location.search).get('page');if(['terms','privacy','refund'].includes(pg))show(pg)}catch(e){}})();
+
+function maintBanner(){let b=document.getElementById('maintBar');const m=S.maintenance||{};if(!m.on||!m.msg){if(b)b.remove();document.body.classList.remove('has-maint');return}if(!b){b=document.createElement('div');b.id='maintBar';document.body.prepend(b)}b.textContent='\u26A0\uFE0F '+m.msg;document.body.classList.add('has-maint')}
+const _applyS=applyS;applyS=function(){_applyS.apply(this,arguments);maintBanner()};maintBanner();
