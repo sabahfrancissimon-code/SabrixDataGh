@@ -204,7 +204,7 @@ td select{min-width:120px;padding:7px 10px;font-size:.82rem}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="../config.js?v=20261210b"></script>
+<script src="../config.js?v=20261215a"></script>
 <script>
 firebase.initializeApp(FIREBASE_CONFIG);
 const auth=firebase.auth(),db=firebase.firestore();
@@ -249,7 +249,7 @@ function toast(t,bad){const e=$('toast');e.textContent=t;e.className=bad?'bad':'
 async function api(name,body){
  const u=auth.currentUser;if(!u)throw new Error('Please sign in');
  const token=await u.getIdToken();
- const r=await fetch(WORKER+'/'+name,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body||{})});
+ const r=await sfetch(WORKER+'/'+name,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body||{})});
  const j=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(j.error||('Request failed ('+r.status+')'));
  return j;

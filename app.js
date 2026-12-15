@@ -417,7 +417,7 @@ auth.onAuthStateChanged(u=>{user=u;setTimeout(recoverPending,800);checkAdmin();u
 });
 const SX={url:'https://sabrix-api.tidev66.workers.dev'};
 async function callPublic(name,body){
- const r=await fetch(SX.url+'/'+name,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});
+ const r=await sfetch(SX.url+'/'+name,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});
  const j=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(j.error||('Request failed ('+r.status+')'));
  return j;
@@ -425,7 +425,7 @@ async function callPublic(name,body){
 async function callAuth(name,body){
  if(!user)throw new Error('Please sign in');
  const token=await user.getIdToken();
- const r=await fetch(SX.url+'/'+name,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body||{})});
+ const r=await sfetch(SX.url+'/'+name,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body||{})});
  const j=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(j.error||('Request failed ('+r.status+')'));
  return j;
