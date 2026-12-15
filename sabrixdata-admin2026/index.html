@@ -216,8 +216,8 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const WORKER='https://sabrix-api.tidev66.workers.dev';
 let S,T='dash',U=[],O=[],W=[],CAMP=[],AUD=null,PB=null,WERR='',MERR='',RANGE=14,OF='all',WF='attn',CMORE=100;
 const LOAD={};
-const TITLES={ag:'Agents',boost:'Social Boost',svc:'Services',dash:'Dashboard',ord:'Orders',cust:'Customers',wd:'Withdrawals',dep:'Deposits',msg:'Messages',prod:'Products',brand:'Branding & Footer',set:'Settings'};
-const NAV=[['dash','Dashboard','grid'],['ord','Orders','bag'],['cust','Customers','users'],['dep','Deposits','wallet'],['wd','Withdrawals','send'],['msg','Messages','chat'],['prod','Products','box'],['svc','Services','bag'],['boost','Social Boost','send'],['ag','Agents','users'],['brand','Branding & Footer','palette'],['set','Settings','gear']];
+const TITLES={ag:'Agents',boost:'Social Boost',svc:'Services',dash:'Dashboard',ord:'Orders',cust:'Customers',wd:'Withdrawals',dep:'Deposits',cmp:'Complaints',msg:'Messages',prod:'Products',brand:'Branding & Footer',set:'Settings'};
+const NAV=[['dash','Dashboard','grid'],['ord','Orders','bag'],['cust','Customers','users'],['dep','Deposits','wallet'],['cmp','Complaints','chat'],['wd','Withdrawals','send'],['msg','Messages','chat'],['prod','Products','box'],['svc','Services','bag'],['boost','Social Boost','send'],['ag','Agents','users'],['brand','Branding & Footer','palette'],['set','Settings','gear']];
 const P={
  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
  bag:'<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/>',
@@ -313,7 +313,7 @@ async function loadPB(){try{const r=await api('adminProviderBalance');PB=r.balan
 function badge(){const n=W.filter(w=>w.status==='review'||w.status==='processing').length,b=$('wdBadge');if(b){b.textContent=n;b.classList.toggle('hide',!n)}}
 async function loadW(){try{const r=await api('adminWithdrawals');W=r.withdrawals||[];WERR=''}catch(e){W=[];WERR=e.message}badge()}
 async function loadMsg(){try{const[a,c]=await Promise.all([api('adminAudience'),api('adminCampaigns')]);AUD=a.counts;CAMP=c.campaigns||[];MERR=''}catch(e){AUD=null;CAMP=[];MERR=e.message}}
-function need(k){if(LOAD[k])return LOAD[k];const p=k==='core'?loadCore():k==='pb'?loadPB():k==='ag'?loadAg():k==='wd'?loadW():k==='dep'?loadDep():loadMsg();LOAD[k]=p;p.catch(()=>{delete LOAD[k]});return p}
+function need(k){if(LOAD[k])return LOAD[k];const p=k==='core'?loadCore():k==='pb'?loadPB():k==='ag'?loadAg():k==='wd'?loadW():k==='dep'?loadDep():k==='cmp'?loadCmp():loadMsg();LOAD[k]=p;p.catch(()=>{delete LOAD[k]});return p}
 function refreshAll(){Object.keys(LOAD).forEach(k=>delete LOAD[k]);render()}
 
 async function render(){
@@ -326,9 +326,10 @@ async function render(){
   else if(t==='ag')await Promise.all([need('core'),need('ag'),need('wd')]);
   else if(t==='wd')await need('wd');
   else if(t==='dep')await need('dep');
+  else if(t==='cmp')await need('cmp');
   else if(t==='msg')await need('msg');
   if(T!==t)return;
-  $('body').innerHTML={dash:dashv,ord:ordv,cust:custv,wd:wdv,dep:depv,msg:msgv,ag:agv}[t]();
+  $('body').innerHTML={dash:dashv,ord:ordv,cust:custv,wd:wdv,dep:depv,cmp:cmpv,msg:msgv,ag:agv}[t]();
   if(t==='ord')drawO();if(t==='cust')drawC();if(t==='ag')drawAg();if(t==='msg')msgUpdate();
  }catch(e){$('body').innerHTML='<div class="card"><div class="empty">Could not load: '+esc(e.message)+'</div></div>'}
 }
@@ -417,6 +418,16 @@ function drawC(){
  const list=U.filter(u=>(u.email||'').toLowerCase().includes(q)).sort((a,b)=>ts(b.created)-ts(a.created));
  $('ul').innerHTML=list.length?`<table><thead><tr><th>Customer</th><th>Orders</th><th>Wallet</th><th></th></tr></thead><tbody>${list.slice(0,CMORE).map(u=>`<tr><td>${esc(u.email)}<br><span class="s">Joined ${esc(fd(u.created))} · Last seen ${esc(fd(u.lastActive))}</span></td><td>${oc[u.id]||0}</td><td>${m2(u.balance)}</td><td><button class="g sm" type="button" onclick="adj('${esc(u.id)}')">± Wallet</button></td></tr>`).join('')}</tbody></table>${list.length>CMORE?`<div style="text-align:center;margin-top:12px"><button class="g" type="button" onclick="CMORE+=100;drawC()">Show more (${list.length-CMORE} left)</button></div>`:''}`:'<div class="empty">No customers found</div>'}
 async function adj(id){const a=prompt('Amount to ADD to the wallet (use a minus sign to remove), GH₵:');if(!a||isNaN(+a))return;try{await api('adminAdjust',{uid:id,amount:+a});toast('Wallet updated');delete LOAD.core;render()}catch(e){toast(e.message,1)}}
+
+/* ---------- complaints ---------- */
+let CMP=[],CMPSEL='',CMPERR='';
+async function loadCmp(){try{const r=await api('adminComplaints');CMP=r.complaints||[];CMPERR=''}catch(e){CMP=[];CMPERR=e.message}}
+function cmpv(){const c=CMP.find(x=>x.id===CMPSEL),open=CMP.filter(x=>x.status!=='closed').length;
+ const list=CMP.map(x=>`<button type="button" class="chip ${x.id===CMPSEL?'on':''}" style="display:block;width:100%;text-align:left;margin-bottom:8px" onclick="CMPSEL='${esc(x.id)}';render()"><b>${esc(x.subject)}</b> ${x.unread?'<span style="background:#d92d20;color:#fff;border-radius:99px;padding:1px 8px;font-size:.72rem">new</span>':''}<br><span class="s">${esc(x.email||'')} · ${esc(x.category)} · ${esc(x.status)}</span></button>`).join('')||'<div class="empty">No complaints yet</div>';
+ const th=c?`<h3>${esc(c.subject)}</h3><p class="s">${esc(c.email||'')} · ${esc(c.category)} · ${esc(c.status)}</p><div style="display:grid;gap:8px;max-height:48vh;overflow:auto;margin:12px 0">${c.msgs.map(x=>`<div style="padding:10px 14px;border-radius:12px;max-width:85%;${x.from==='admin'?'background:#15803d;color:#fff;justify-self:end':'background:var(--soft);justify-self:start'}">${esc(x.text)}<br><span style="opacity:.7;font-size:.72rem">${esc(fdt(x.at))}</span></div>`).join('')}</div><textarea id="cmpTxt" rows="3" placeholder="Type your reply" style="width:100%"></textarea><div class="row-actions" style="margin-top:8px"><button type="button" onclick="cmpReply()">Send reply</button>${c.status!=='closed'?'<button class="d sm" type="button" onclick="cmpClose()">Close complaint</button>':''}</div>`:'<div class="empty">Select a complaint</div>';
+ return`${CMPERR?`<div class="alert bad"><span>${esc(CMPERR)}. Make sure the latest worker.js is deployed.</span></div>`:''}<div class="card"><h3>Complaints (${open} open)</h3><p class="s">Your reply reaches the customer in their Support &amp; Complaints page, and they get a notification.</p><div style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px" class="cmp-g"><div>${list}</div><div class="card" style="margin:0">${th}</div></div></div><style>@media(min-width:900px){.cmp-g{grid-template-columns:340px 1fr!important}}</style>`}
+async function cmpReply(){const t=($('cmpTxt').value||'').trim();if(!t||!CMPSEL)return toast('Type a reply',1);try{await api('adminComplaintReply',{id:CMPSEL,text:t});toast('Reply sent');delete LOAD.cmp;render()}catch(e){toast(e.message,1)}}
+async function cmpClose(){if(!confirm('Close this complaint?'))return;try{await api('adminComplaintClose',{id:CMPSEL});toast('Closed');delete LOAD.cmp;render()}catch(e){toast(e.message,1)}}
 
 /* ---------- deposits ---------- */
 let DEP=[],DEPERR='';

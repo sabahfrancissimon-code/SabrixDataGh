@@ -8,14 +8,12 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;600;700&display=swap"></noscript>
 
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NM92DC2T"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-XE0KCL70TH');
 </script>
-
 
 <style>
 /* ============================================================
@@ -729,6 +727,33 @@ body.agent-mode footer.ft .fb{padding-bottom:100px}
 a.ags-i{display:flex;align-items:center;gap:12px;text-decoration:none}
 #maintBar{position:sticky;top:0;z-index:300;background:#b45309;color:#fff;text-align:center;padding:10px 14px;font-weight:700;font-size:.92rem}
 body.has-maint.agent-mode .agt{top:40px}
+/* notifications, support, payment details */
+#agNotes{width:min(420px,96vw);max-height:78vh;padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:var(--card);color:var(--tx)}
+.nt-h{display:flex;align-items:center;gap:8px;padding:14px 14px;border-bottom:1px solid var(--bd);flex-wrap:wrap}.nt-h>div{flex:1;min-width:110px}.nt-h b{display:block}.nt-h small{color:var(--mut)}
+.nt-h button{background:transparent;color:var(--tx);border:0;box-shadow:none;padding:6px;min-height:0;width:auto}.nt-l{color:#2563eb!important;font-weight:700;font-size:.85rem}.nt-r{color:#ef4444!important}
+.nt-b{width:38px;height:38px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.nt-tabs{display:flex;gap:8px;padding:10px 14px}.nt-tabs button{background:transparent;color:var(--mut);border:0;box-shadow:none;border-radius:99px;padding:8px 14px;min-height:0;width:auto}.nt-tabs button.on{background:var(--pri);color:#fff}
+.nt-list{overflow:auto;padding:8px 12px 14px;display:grid;gap:10px}.nt-i{display:flex;gap:12px;padding:14px;border:1px solid var(--bd);border-radius:16px;cursor:pointer;background:var(--bg)}.nt-i.unread{border-color:#2563eb}
+.nt-i>div{flex:1}.nt-i b{display:block}.nt-i p{margin:4px 0;color:var(--mut);font-size:.9rem}.nt-i small{color:var(--mut)}.nt-ic{width:40px;height:40px;border-radius:50%;background:#7c3a1a33;display:grid;place-items:center;color:#f59e0b}
+.nt-x{display:flex;flex-direction:column;align-items:center;gap:6px}.nt-x button{background:transparent;border:0;box-shadow:none;padding:0;min-height:0;width:auto;color:#ef4444}.dot{width:10px;height:10px;border-radius:50%;background:#2563eb;display:inline-block}
+.nt-set{display:flex;gap:10px;padding:16px;align-items:center}
+#supMenu{position:fixed;right:70px;top:74px;z-index:200;width:min(300px,92vw);background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.35);display:grid}
+#supMenu .sm-h{padding:14px 16px;border-bottom:1px solid var(--bd)}#supMenu small{display:block;color:var(--mut)}
+#supMenu button,#supMenu a{display:flex;gap:12px;align-items:center;padding:14px 16px;background:transparent;color:var(--tx);border:0;box-shadow:none;text-decoration:none;font-weight:600;text-align:left;width:100%;min-height:0;border-radius:0}#supMenu button:hover,#supMenu a:hover{background:var(--soft)}
+.sup-links{display:grid;gap:10px;margin:14px 0}.sup-l{display:block;padding:16px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);text-decoration:none}.sup-l small{display:block;color:var(--mut);margin-top:2px}.sup-l:first-child{border-color:#22c55e}
+.sup-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}@media(min-width:900px){.sup-grid{grid-template-columns:340px 1fr}.sup-links{grid-template-columns:repeat(3,1fr)}.sup-l:first-child{grid-column:1/-1}}
+.sup-c{display:block;width:100%;text-align:left;padding:14px;margin-top:10px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:14px;box-shadow:none;min-height:0}.sup-c.on{border-color:#2563eb}.sup-c span{display:block;color:var(--mut);font-size:.8rem;margin-top:4px}
+.st{font-style:normal;font-size:.75rem;font-weight:800;padding:2px 10px;border-radius:99px;background:#2563eb22;color:#2563eb}.st.closed{background:#16a34a22;color:#16a34a}
+.sup-th{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid var(--bd);padding-bottom:10px}.sup-th small{display:block;color:var(--mut)}
+.sup-msgs{display:grid;gap:10px;max-height:46vh;min-height:180px;overflow:auto;padding:14px 0;align-content:start}.sm{max-width:82%;padding:10px 14px;border-radius:14px}.sm p{margin:0}.sm small{opacity:.7;font-size:.72rem}.sm.u{justify-self:end;background:#2563eb;color:#fff}.sm.a{justify-self:start;background:var(--soft);color:var(--tx)}
+.sup-in{display:flex;gap:8px}.sup-in input{flex:1}.sup-in button{width:auto}
+#depBox{position:fixed;inset:0;z-index:400;background:rgba(5,8,20,.7);display:none;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.pd{width:100%;max-width:460px;background:#060d1f;color:#f4f6ff;border-radius:22px;padding:22px;display:grid;gap:14px}.pd-h{display:flex;justify-content:space-between;align-items:center}.pd-h h2{margin:0}.pd-h button{background:transparent;border:0;color:#fff;box-shadow:none;width:auto;min-height:0}
+.pd-w{border:1px solid #7c4a1a;background:#160f0f;color:#fcd34d;border-radius:16px;padding:14px}.pd-w p{margin:6px 0 0}
+.pd-ref{border:2px solid #4c7bf5;border-radius:18px;padding:18px;text-align:center;display:grid;gap:10px;justify-items:center}.pd-ref small{color:#aab3d0;font-weight:700;letter-spacing:.06em}.pd-ref strong{font-size:2.4rem;letter-spacing:.12em}
+.pd button:not(.pd-go):not(.pd-h button){background:transparent;color:#fff;border:1px solid #2e3a5c;box-shadow:none;border-radius:99px;padding:8px 16px;min-height:0;width:auto}
+.pd-box{border:1px solid #1e2a4a;border-radius:16px}.pd-r{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid #1e2a4a}.pd-r:last-child{border:0}.pd-r span{flex:1;color:#aab3d0}.pd-r b{font-size:1.05rem}
+.pd-t{text-align:center;margin:0}.pd-go{width:100%;background:#15803d;color:#fff;border:0;border-radius:14px;padding:14px;font-weight:800}.pd-c{width:100%!important}
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="512x512" href="icon.png?v=2">
@@ -753,7 +778,7 @@ body.has-maint.agent-mode .agt{top:40px}
 </nav></header>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<div id="agTop" class="agt"><div class="agt-l"><button type="button" id="agBurgerTop" aria-label="Open menu" onclick="agOpenMenu()"><i data-i="menu"></i></button><span class="agt-ico" id="agtIco"></span><div><b id="agtTitle">Dashboard</b><small id="agtSite">Sabrix Data GH</small></div></div><div class="agt-r"><button type="button" id="agTheme" aria-label="Change theme"><i data-i="moon"></i></button><span class="agt-pill">Agent</span><button type="button" class="agt-bell" aria-label="Notifications" onclick="agNotes()"><i data-i="bell"></i><em class="ag-msgbadge ag-notebadge hide"></em></button><button type="button" aria-label="Support" onclick="window.open(document.getElementById('wa').href,'_blank')"><i data-i="headphones"></i></button><button type="button" class="agt-av" aria-label="My agent profile" onclick="show('account')"><i data-i="badge-check"></i></button></div></div>
+<div id="agTop" class="agt"><div class="agt-l"><button type="button" id="agBurgerTop" aria-label="Open menu" onclick="agOpenMenu()"><i data-i="menu"></i></button><span class="agt-ico" id="agtIco"></span><div><b id="agtTitle">Dashboard</b><small id="agtSite">Sabrix Data GH</small></div></div><div class="agt-r"><button type="button" id="agTheme" aria-label="Change theme"><i data-i="moon"></i></button><span class="agt-pill">Agent</span><button type="button" class="agt-bell" aria-label="Notifications" onclick="agNotes()"><i data-i="bell"></i><em class="ag-msgbadge ag-notebadge hide"></em></button><button type="button" aria-label="Support" onclick="supMenu()"><i data-i="headphones"></i></button><button type="button" class="agt-av" aria-label="My agent profile" onclick="show('account')"><i data-i="badge-check"></i></button></div></div>
 <aside id="agSide" class="ags" aria-label="Agent menu"></aside><div id="agScrim" class="ag-scrim" onclick="agClose()"></div>
 <nav id="agNav" class="agn" aria-label="Agent navigation"><button type="button" class="agn-burger" id="agBurger" aria-label="Open menu"><i data-i="menu"></i></button><div class="agn-pill" id="agPill"></div></nav>
 <main>
@@ -792,6 +817,10 @@ body.has-maint.agent-mode .agt{top:40px}
 <label class="oh-l" for="ohQ">Search by Phone</label><input id="ohQ" placeholder="Enter phone number" inputmode="tel" oninput="renderOrdersPage()" autocomplete="off">
 <div class="oh-sel"><div><label class="oh-l" for="ohS">Filter by Status</label><select id="ohS" onchange="renderOrdersPage()"><option value="">All Statuses</option><option value="delivered">Completed</option><option value="processing">Processing</option><option value="pending">Pending</option><option value="failed">Failed</option></select></div><div><label class="oh-l" for="ohN">Filter by Network</label><select id="ohN" onchange="renderOrdersPage()"><option value="">All Networks</option></select></div></div>
 <div id="ohList"></div></section>
+<section id="v-support" class="hide account-page"><div class="page-heading" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h1>Support &amp; Complaints</h1><p class="s">Reach our team directly, or open a complaint and chat with us here.</p></div><button type="button" onclick="supNew()">+ New Complaint</button></div>
+<div id="supForm" class="card hide"><h3>New complaint</h3><label>Subject<input id="supSub" maxlength="100"></label><label>Type<select id="supCat"><option>Order issue</option><option>Account</option><option>Payment</option><option>Other</option></select></label><label>Describe the problem<textarea id="supTxt" rows="3" maxlength="1000"></textarea></label><button type="button" onclick="supCreate()">Send complaint</button></div>
+<div id="supLinks" class="sup-links"></div>
+<div class="sup-grid"><div class="card"><div style="display:flex;justify-content:space-between"><h3>My Complaints</h3><span class="s" id="supN"></span></div><div id="supList"></div></div><div class="card" id="supThread"><p class="s">Select a complaint to see the conversation.</p></div></div></section>
 <section id="v-agentmsg" class="hide account-page"><button class="back-link" onclick="show('home')">← Dashboard</button><div class="page-heading"><h1>Messages</h1><p class="s">Chat with the Sabrix admin. You also get delivery updates here.</p></div><div class="card"><div class="chat" id="agChat"></div><div class="chat-in"><input id="agMsgIn" placeholder="Type a message" autocomplete="off"><button type="button" id="agMsgSend">Send</button></div></div></section>
 <section id="v-boost" class="hide"><button class="back-link" onclick="show('home')">← Home</button>
 <div class="boost-head"><h1>Social Media Boost</h1><p>Followers, likes, views and more for every platform.</p></div>
@@ -997,7 +1026,7 @@ body.has-maint.agent-mode .agt{top:40px}
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script defer src="config.js?v=20261215a"></script>
-<script defer src="app.js?v=20261215g"></script><script>
+<script defer src="app.js?v=20261215h"></script><script>
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase(),m=e.ctrlKey||e.metaKey;if(k==='f12'||(m&&k==='u')||(m&&(e.shiftKey||e.altKey)&&'ijc'.includes(k)))e.preventDefault()});
 </script>
