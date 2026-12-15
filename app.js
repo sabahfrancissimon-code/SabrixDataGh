@@ -83,7 +83,7 @@ $('menuToggle').onclick=()=>{const open=$('headerMenu').classList.toggle('menu-o
 const FEE=()=>(S.fee||0)/100,C=id=>S.categories.find(c=>c.id===id)||svcCat(id)||(id==='smm'?boostCat:null)||{name:id};
 function applyS(){
  document.title=S.name+' – Affordable Data Bundles';
- const lg=`<img src="${esc(S.logo||'img/logo-96.png')}" alt="" onerror="this.style.display='none'">`+`<span>${esc(S.name)}</span>`;$('lg').innerHTML=lg;$('flg').innerHTML=lg;
+ const lg=`<img src="${esc(S.logo||'img/logo-96.png')}" alt="" onerror="this.style.display='none'">`+`<span>${esc(S.name)}</span>`;$('lg').innerHTML=lg;$('flg').innerHTML=lg;document.querySelectorAll('.auth-mark img').forEach(i=>i.src=S.logo||'img/logo-96.png');
  $('hT').textContent=S.heroTitle;$('hS').textContent=S.heroSub;$('fab').textContent=S.about;$('fn').textContent=S.name;
  $('nets').innerHTML=S.categories.filter(c=>c.enabled!==false).map(c=>`<div class="net" onclick="pick('${esc(c.id)}')"><div class="net-media">${c.img?`<img src="${esc(c.img)}" alt="${esc(c.name)} logo" loading="lazy" decoding="async">`:`<div class="ph">${esc(c.name[0])}</div>`}</div><span>${esc(c.name)}</span><small class="net-caption">Choose network</small></div>`).join('');
  renderSvcs();renderQB();
