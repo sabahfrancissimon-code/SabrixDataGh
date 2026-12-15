@@ -580,11 +580,29 @@ function upS(el,p){const fl=el.files[0];if(!fl)return;const im=new Image();im.on
 function up(el,p){const fl=el.files[0];if(!fl)return;const im=new Image();im.onload=()=>{const m=300,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);set(p,c.toDataURL('image/png'));render()};im.src=URL.createObjectURL(fl)}
 async function save(){try{await db.doc('settings/site').set(S);$('sideName').textContent=(S.name||'Sabrix')+' Admin';toast('Saved ✅ Your website is updated.')}catch(e){toast('Error: '+e.message+' (images may be too large; use smaller ones)',1)}}
 </script><button type="button" onclick="agTools()" style="position:fixed;right:16px;bottom:90px;z-index:90;padding:12px 18px;border-radius:99px;border:0;background:#6c3cf0;color:#fff;font-weight:700">📣 Agent tools</button>
+<style>
+#agTools{position:fixed;inset:0;z-index:999;background:rgba(12,18,32,.6);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:24px 12px}
+#agTools .box{width:100%;max-width:620px;background:#f5f7fa;color:#172033;border-radius:20px;overflow:hidden}
+#agTools header{all:unset;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;background:#fff;border-bottom:1px solid #e4e7ee}
+#agTools h3{margin:0;font-size:1.15rem;color:#172033}#agTools p{margin:4px 0 0;color:#667085;font-size:.86rem}
+#agTools section{all:unset;display:grid;gap:12px;margin:16px;padding:18px;background:#fff;border:1px solid #e4e7ee;border-radius:16px}
+#agTools label{display:grid;gap:6px;margin:0;font-weight:700;font-size:.86rem;color:#344054}
+#agTools input,#agTools textarea,#agTools select{width:100%;box-sizing:border-box;margin:0;padding:11px 13px;background:#fff;color:#172033;border:1px solid #cfd4de;border-radius:10px;font:inherit;font-weight:400}
+#agTools textarea{resize:vertical;min-height:92px}#agTools :focus{outline:2px solid #16a34a;outline-offset:1px}
+#agTools button{width:auto;min-height:0;margin:0;justify-self:end;padding:11px 22px;border:0;border-radius:10px;background:#15803d;color:#fff;font-weight:700;box-shadow:none}
+#agTools button.x{width:38px;height:38px;padding:0;border-radius:50%;background:#eef0f5;color:#172033;font-size:1.1rem}
+#agTools button:disabled{opacity:.55}
+</style>
 <script>
-function agTools(){const o=document.getElementById('agTools');if(o)return o.remove();const d=document.createElement('div');d.id='agTools';d.style.cssText='position:fixed;inset:0;z-index:999;overflow:auto;background:#fff;color:#1b1447;padding:20px;display:grid;gap:10px;align-content:start';
-const f=(k,l)=>`<label>${l}<br><textarea data-k="${k}" rows="2" style="width:100%">${esc(S[k]||'')}</textarea></label>`;
-d.innerHTML=`<button onclick="agTools()">Close</button><h3>Message all approved agents</h3><textarea id="bcText" rows="3"></textarea><button onclick="agBroadcast(this)">Send to all</button><small>To message one agent, open that agent in your Agents list.</small><h3>Agent dashboard content</h3>${f('agentNotice','Announcement at the top (empty hides it)')}${f('agentWelcome','Welcome line')}${f('agentSlide1','Data slide title')}${f('agentSlide2','Top up slide title')}${f('agentSlide3','Social boost slide title')}${f('agentSlide4','Sales slide title')}<button onclick="agSaveContent()">Save content</button>`;document.body.appendChild(d)}
+function agTools(){const o=document.getElementById('agTools');if(o)return o.remove();const d=document.createElement('div');d.id='agTools';
+const f=(k,l,h)=>`<label>${l}<input data-k="${k}" value="${esc(S[k]||'')}" placeholder="${h}"></label>`;
+d.innerHTML=`<div class="box"><header><div><h3>Agent tools</h3><p>Message agents and edit their dashboard</p></div><button class="x" onclick="agTools()" aria-label="Close">✕</button></header>
+<section><h3>Send a message</h3><label>Send to<select id="bcTo"><option value="">All approved agents</option></select></label><label>Message<textarea id="bcText" placeholder="Type your message"></textarea></label><button onclick="agBroadcast(this)">Send message</button></section>
+<section><div><h3>Dashboard content</h3><p>Leave a box empty to keep the standard text.</p></div>${f('agentNotice','Announcement','Shown at the top; empty hides it')}${f('agentWelcome','Welcome line','Text under the greeting')}${f('agentSlide1','Data slide title','MTN, Telecel & AT data at agent prices')}${f('agentSlide2','Top up slide title','Top up once, sell all day')}${f('agentSlide3','Social boost slide title','Grow followers and views')}${f('agentSlide4','Sales slide title','Every order and its delivery time')}<button onclick="agSaveContent()">Save changes</button></section></div>`;
+document.body.appendChild(d);
+api('adminAgents',{}).then(r=>{const sel=document.getElementById('bcTo');if(sel)r.agents.filter(g=>g.status==='approved').forEach(g=>sel.add(new Option((g.fullName||g.username||g.uid)+(g.username?' (@'+g.username+')':''),g.uid)))}).catch(e=>toast(e.message,1))}
 async function agSaveContent(){document.querySelectorAll('#agTools [data-k]').forEach(t=>S[t.dataset.k]=t.value.trim());await save()}
-async function agBroadcast(btn){const text=document.getElementById('bcText').value.trim();if(!text||!confirm('Send this to every approved agent?'))return;btn.disabled=true;let ok=0,bad=0;try{const r=await api('adminAgents',{});for(const g of r.agents.filter(x=>x.status==='approved')){try{await api('adminAgentChatSend',{uid:g.uid,text});ok++}catch(e){bad++}}toast('Sent to '+ok+' agents'+(bad?', '+bad+' failed':''))}catch(e){toast(e.message,1)}btn.disabled=false}
+async function agBroadcast(btn){const text=document.getElementById('bcText').value.trim(),to=document.getElementById('bcTo').value;if(!text)return toast('Type a message first',1);if(!to&&!confirm('Send this to every approved agent?'))return;btn.disabled=true;let ok=0,bad=0;
+try{const ids=to?[to]:(await api('adminAgents',{})).agents.filter(x=>x.status==='approved').map(x=>x.uid);for(const uid of ids){try{await api('adminAgentChatSend',{uid,text});ok++}catch(e){bad++}}if(ok)document.getElementById('bcText').value='';toast('Sent to '+ok+' agent'+(ok===1?'':'s')+(bad?', '+bad+' failed':''),bad?1:0)}catch(e){toast(e.message,1)}btn.disabled=false}
 </script>
 </body></html>
