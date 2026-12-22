@@ -146,7 +146,7 @@ $('payBtn').onclick=async()=>{
   const id=await newOrder('paystack');if(!id)return;
   const q=await precheck(id);if(!q)return;
   let paid=false;await loadPaystack();
-  PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user?user.email:($('em').value||$('ben').value+'@subrexdatahub.com'),amount:Math.round((q.total||total())*100),currency:'GHS',ref:id,channels:['mobile_money'],metadata:{orderId:id},
+  PaystackPop.setup({key:PAYSTACK_PUBLIC_KEY,email:user?user.email:($('em').value||$('ben').value+'@sabrixdata.com'),amount:Math.round((q.total||total())*100),currency:'GHS',ref:id,channels:['mobile_money'],metadata:{orderId:id},
    callback:r=>{paid=true;addPending('o',id);resetOrder();showConfirmation(id,'paystack');
     callPublic('verifyAndDeliver',{reference:r.reference,orderId:id}).then(d=>{removePending('o',id);if(d&&d.ok===false){doneFailed=true;setDoneStatus('error');showDoneAlert(d.message||'We could not deliver this order. Your money has been returned to your wallet.')}}).catch(e=>showDoneAlert('We received your payment but could not confirm it just yet ('+e.message+'). Keep your tracking ID. Your order will complete automatically as soon as your internet connection is back.'))},
    onClose:()=>{if(!paid){resetOrder();toast('Payment cancelled')}}}).openIframe();
