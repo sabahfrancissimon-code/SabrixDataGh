@@ -641,14 +641,15 @@ function openAdmin(){closeMenu();location.href=adminHref||'/admin/'}
 /* Opening a policy link (…/?page=terms, privacy or refund) shows that page */
 (function(){try{const pg=new URLSearchParams(location.search).get('page');if(['terms','privacy','refund'].includes(pg))show(pg)}catch(e){}})();
 
-const HOLI={christmas:['🎄','❄️','Merry Christmas from Sabrix Data GH! 🎄 Thank you for being part of our family.'],newyear:['🎆','🎉','Happy New Year from Sabrix Data GH! 🎆 Wishing you a great year ahead.'],easter:['🐣','🌷','Happy Easter from Sabrix Data GH! 🐣 Blessings to you and your family.'],eid:['🌙','⭐','Eid Mubarak from Sabrix Data GH! 🌙 Wishing you peace and joy.'],independence:['🇬🇭','⭐','Happy Independence Day from Sabrix Data GH! 🇬🇭 Ghana, we celebrate you.']};
+const HOLI={christmas:['❄️','❄️','Merry Christmas from Sabrix Data GH! 🎄 Thank you for being part of our family.'],newyear:['🎆','🎉','Happy New Year from Sabrix Data GH! 🎆 Wishing you a great year ahead.'],easter:['🐣','🌷','Happy Easter from Sabrix Data GH! 🐣 Blessings to you and your family.'],eid:['🌙','⭐','Eid Mubarak from Sabrix Data GH! 🌙 Wishing you peace and joy.'],independence:['🇬🇭','⭐','Happy Independence Day from Sabrix Data GH! 🇬🇭 Ghana, we celebrate you.']};
 function siteNotices(){const m=S.maintenance||{},ho=S.holiday||{};let mb=document.getElementById('maintBar');
  if(!m.on||!m.msg){if(mb)mb.remove();mb=null}else{if(!mb){mb=document.createElement('div');mb.id='maintBar';document.body.prepend(mb)}mb.textContent='\u26A0\uFE0F '+m.msg}
  let hb=document.getElementById('holiBar'),fx=document.getElementById('holiFx');const H=HOLI[ho.type||'christmas'];
  if(!ho.on||!H){if(hb)hb.remove();if(fx)fx.remove()}else{
   if(!hb&&sessionStorage.holiOff!=='1'){hb=document.createElement('div');hb.id='holiBar';mb?mb.after(hb):document.body.prepend(hb)}
   if(hb){hb.className=ho.type||'christmas';hb.innerHTML=esc(ho.msg||H[2])+'<button type="button" aria-label="Close" onclick="sessionStorage.holiOff=\'1\';document.getElementById(\'holiBar\').remove();sizeBars()">✕</button>'}
-  if(!fx){fx=document.createElement('div');fx.id='holiFx';fx.innerHTML=Array.from({length:18},(_,k)=>`<i style="left:${Math.round(Math.random()*96)}%;font-size:${14+Math.round(Math.random()*16)}px;animation-duration:${8+Math.round(Math.random()*9)}s;animation-delay:-${Math.round(Math.random()*12)}s">${k%3?H[1]:H[0]}</i>`).join('');document.body.appendChild(fx)}}
+  if(!fx){fx=document.createElement('div');fx.id='holiFx';fx.innerHTML=Array.from({length:12},(_,k)=>`<i style="left:${Math.round(Math.random()*96)}%;font-size:${14+Math.round(Math.random()*16)}px;animation-duration:${8+Math.round(Math.random()*9)}s;animation-delay:-${Math.round(Math.random()*12)}s">${k%3?H[1]:H[0]}</i>`).join('');document.body.appendChild(fx)}}
+ const xm=!!(ho.on&&(ho.type||'christmas')==='christmas');document.body.classList.toggle('xmas',xm);let xl=document.getElementById('xmasLights');if(xm&&!xl){xl=document.createElement('div');xl.id='xmasLights';document.body.appendChild(xl)}else if(!xm&&xl)xl.remove();
  sizeBars();
  const key=(m.msg||'')+(m.type||'');let nm=document.getElementById('noticeModal');
  if(m.on&&m.popup&&m.msg&&sessionStorage.noticeSeen!==key){if(!nm){nm=document.createElement('div');nm.id='noticeModal';nm.innerHTML='<div><h2>\u26A0\uFE0F Important notice</h2><p id="noticeTxt"></p><button type="button" id="noticeOk">OK</button></div>';document.body.appendChild(nm);document.getElementById('noticeOk').onclick=()=>{sessionStorage.noticeSeen=key;nm.remove()}}document.getElementById('noticeTxt').textContent=m.msg}else if(nm&&!(m.on&&m.popup))nm.remove()}
@@ -670,3 +671,27 @@ function supNew(){$('supForm').classList.toggle('hide')}
 async function supCreate(){const s=$('supSub').value.trim(),t=$('supTxt').value.trim();if(!s||!t)return toast('Add a subject and describe the problem');try{const r=await callAuth('complaintCreate',{subject:s,category:$('supCat').value,text:t});$('supSub').value='';$('supTxt').value='';$('supForm').classList.add('hide');toast('Complaint sent');SUPCUR=r.id;supLoad()}catch(e){toast(e.message)}}
 
 document.addEventListener('click',e=>{const m=$('supMenu');if(m&&!m.contains(e.target)&&!e.target.closest('[onclick*="supMenu"]'))m.remove()});
+
+/* ---------- Welcome pop-up: benefits for customers, deposit help for agents (editable in the admin) ---------- */
+const T0=Date.now();
+const WEL_DEF={secs:10,cust:{on:true,title:'🌟 BECOME A SABRIX AGENT',text:'Why become an agent?\n\n1. Cheaper prices: agents buy data at special agent prices.\n2. Earn more: sell to your own customers and keep the profit.\n3. Your own wallet: top up once and buy anytime, withdraw your money when you want.\n4. Agent dashboard: see your sales, delivery speed and updates in one place.\n5. Priority support: your complaints are answered first.\n\nTap "Become an agent" to get started.'},agent:{on:true,title:'🚨 HOW TO TOP UP YOUR WALLET',text:'Please read:\n\n1. Tap Top Up, enter the amount and generate your payment.\n2. Send exactly that amount to the MoMo number shown.\n3. Type your reference (it starts with SDP) in the reference box when you send the money.\n4. Tap "I have paid".\n5. We confirm your payment, your wallet is credited and you get a notification and an SMS.\n\nWithdrawals: tap Withdraw, enter the amount and your MoMo number. We review it and send your money.'}};
+function welcomeCheck(){const user_=typeof user!=='undefined'?user:null,kind=(user_&&isAgent&&!custMode)?'agent':'customer';
+ if(document.getElementById('welcome'))return;if(Date.now()-T0<(user_?5000:3000))return;
+ if(document.getElementById('noticeModal'))return;if(sessionStorage['wel_'+kind])return;
+ const W=S.welcome||{},cfg=Object.assign({},WEL_DEF[kind==='agent'?'agent':'cust'],W[kind==='agent'?'agent':'cust']||{});if(cfg.on===false){sessionStorage['wel_'+kind]='1';return}
+ const secs=Math.max(0,+(W.secs??WEL_DEF.secs));let left=secs;const el=document.createElement('div');el.id='welcome';
+ el.innerHTML=`<div class="sheet"><div class="grip"></div><div class="wh"><div class="wic">📢</div><span class="wtag">Official Platform Notice</span><h2>${esc(cfg.title)}</h2></div><div class="wb">${esc(cfg.text)}</div><div class="wf">${kind==='customer'?'<button type="button" class="alt" id="welAgent">Become an agent</button>':''}<button type="button" id="welOk" disabled>Got it, thanks! (${left})</button></div></div>`;
+ document.body.appendChild(el);const ok=document.getElementById('welOk'),close=()=>{sessionStorage['wel_'+kind]='1';el.remove()};
+ const t=setInterval(()=>{left--;if(left<=0){clearInterval(t);ok.disabled=false;ok.textContent='Got it, thanks!'}else ok.textContent='Got it, thanks! ('+left+')'},1000);if(secs<=0){ok.disabled=false;ok.textContent='Got it, thanks!'}
+ ok.onclick=()=>{clearInterval(t);close()};const ag=document.getElementById('welAgent');if(ag)ag.onclick=()=>{clearInterval(t);close();show('agent')}}
+setInterval(welcomeCheck,2500);
+
+/* ---------- Christmas card decoration (customer banner + agent greeting) ---------- */
+const XTREE='<svg class="xd-tree" viewBox="0 0 120 150" aria-hidden="true"><polygon points="60,4 66,20 84,20 70,31 76,48 60,38 44,48 50,31 36,20 54,20" fill="#FFC400"/><polygon points="60,26 92,68 28,68" fill="#1f7a3a"/><polygon points="60,50 100,98 20,98" fill="#17692f"/><polygon points="60,78 108,130 12,130" fill="#115a27"/><rect x="53" y="130" width="14" height="14" fill="#7a4a21"/><ellipse cx="60" cy="146" rx="40" ry="4.5" fill="#d62828"/><path d="M36 60Q60 70 84 58M28 92Q60 106 92 90M22 122Q60 138 98 120" stroke="#FFC400" stroke-width="2" fill="none" stroke-dasharray="3 4"/><circle cx="48" cy="60" r="4" fill="#FF4F00"/><circle cx="72" cy="76" r="4" fill="#FFC400"/><circle cx="40" cy="98" r="4.5" fill="#ff3b30"/><circle cx="78" cy="108" r="4" fill="#fff"/><circle cx="60" cy="92" r="3.5" fill="#38bdf8"/><circle cx="30" cy="124" r="4" fill="#FFC400"/><circle cx="90" cy="124" r="4.5" fill="#ff3b30"/></svg>';
+function xmasChip(){const n=new Date(),d=Math.round((new Date(n.getFullYear(),11,25)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);return d>1?'Christmas in '+d+' days':d===1?'Christmas is tomorrow!':d===0?"It's Christmas Day! 🎄":''}
+function xmasDecor(){const xm=document.body.classList.contains('xmas');
+ if(!xm){document.querySelectorAll('.xd,.xd-ice,.xd-tree').forEach(e=>e.remove());return}
+ const ho=S.holiday||{},msg=ho.msg||'From all of us at '+(S.name||'Sabrix Data GH')+', we wish you a joyful Christmas and a prosperous New Year.',chip=xmasChip();
+ const head=`<div class="xd xd-head"><span class="xm-title">Merry Christmas!</span><p class="xm-msg">${esc(msg)}</p>${chip?`<span class="xm-chip">${esc(chip)}</span>`:''}</div>`;
+ [['.hero2 .h2-copy','afterbegin'],['#agHello','afterbegin']].forEach(([sel,pos])=>{const el=document.querySelector(sel);if(!el||el.querySelector(':scope > .xd'))return;el.insertAdjacentHTML(pos,head);const host=el.matches('.h2-copy')?el.parentElement:el;if(!host.querySelector(':scope > .xd-ice')){host.insertAdjacentHTML('beforeend','<div class="xd-ice"></div>'+XTREE)}})}
+setInterval(xmasDecor,1500);
