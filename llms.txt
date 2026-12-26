@@ -1,6 +1,6 @@
-# Sabrix Data Hub
+# Sabrix Data GH
 
-> Sabrix Data Hub (Sabrix Data GH) sells mobile data bundles and digital services in Ghana at https://sabrixdata.com
+> Sabrix Data GH sells mobile data bundles and digital services in Ghana at https://sabrixdata.com
 
 ## Services
 - MTN, Telecel and AT data bundles
